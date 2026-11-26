@@ -123,14 +123,22 @@ public class GameController {
     }
 
     private boolean valKey(KeyCode key) {
-        if (!key.isArrowKey()) return false;
-        else {
-            if (key.equals(KeyCode.LEFT)) if (!this.key.equals(KeyCode.RIGHT)) return true;
-            if (key.equals(KeyCode.RIGHT)) if (!this.key.equals(KeyCode.LEFT)) return true;
-            if (key.equals(KeyCode.DOWN)) if (!this.key.equals(KeyCode.DOWN)) return true;
-            if (key.equals(KeyCode.UP)) return !this.key.equals(KeyCode.DOWN);
+        if (!key.isArrowKey()) {
             return false;
         }
+        if (key.equals(KeyCode.LEFT)) {
+            return !GameController.key.equals(KeyCode.RIGHT);
+        }
+        if (key.equals(KeyCode.RIGHT)) {
+            return !GameController.key.equals(KeyCode.LEFT);
+        }
+        if (key.equals(KeyCode.DOWN)) {
+            return !GameController.key.equals(KeyCode.UP);
+        }
+        if (key.equals(KeyCode.UP)) {
+            return !GameController.key.equals(KeyCode.DOWN);
+        }
+        return false;
     }
 
     private void reset() {
