@@ -1,13 +1,14 @@
-package com.comp2042;
+package com.comp2042.model.coin;
 
 import com.comp2042.constant.GameConstants;
+import com.comp2042.model.Obstacle;
 import com.comp2042.model.Position;
+import com.comp2042.model.Snake;
 
 import java.util.Random;
 
 /**
  * Base domain class representing a collectible coin on the game grid.
- * Decoupled from JavaFX UI components; rendering metadata is exposed via resource path.
  */
 public class Coin {
     private final Position pos;
@@ -25,7 +26,7 @@ public class Coin {
     }
 
     /**
-     * Constructs a coin at an explicit grid position (useful for deterministic testing).
+     * Constructs a coin at an explicit grid position.
      *
      * @param pos target grid position
      */

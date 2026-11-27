@@ -1,31 +1,33 @@
-package com.comp2042;
+package com.comp2042.model.coin;
 
 import com.comp2042.constant.GameConstants;
+import com.comp2042.model.Obstacle;
 import com.comp2042.model.Position;
+import com.comp2042.model.Snake;
 
 /**
- * Silver coin that dynamically spawns new obstacles on the grid when collected.
+ * Blue coin that grants temporary border-wrapping ability when collected.
  */
-public class SilverCoin extends Coin {
+public class BlueCoin extends Coin {
 
     /**
-     * Spawns a SilverCoin at a random free position.
+     * Spawns a BlueCoin at a random free position.
      *
      * @param width    grid width
      * @param height   grid height
      * @param snake    snake instance
      * @param obstacle obstacle manager
      */
-    public SilverCoin(int width, int height, Snake snake, Obstacle obstacle) {
+    public BlueCoin(int width, int height, Snake snake, Obstacle obstacle) {
         super(width, height, snake, obstacle);
     }
 
     /**
-     * Spawns a SilverCoin at a fixed position.
+     * Spawns a BlueCoin at a fixed position.
      *
      * @param pos target position
      */
-    public SilverCoin(Position pos) {
+    public BlueCoin(Position pos) {
         super(pos);
     }
 
@@ -36,6 +38,6 @@ public class SilverCoin extends Coin {
 
     @Override
     public String getImagePath() {
-        return GameConstants.RES_BASE_PATH + "silvercoin.png";
+        return GameConstants.RES_BASE_PATH + "bluecoin.png";
     }
 }

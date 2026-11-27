@@ -1,6 +1,17 @@
-package com.comp2042;
+package com.comp2042.controller;
 
+import com.comp2042.Main;
 import com.comp2042.model.Direction;
+import com.comp2042.model.Game;
+import com.comp2042.model.Obstacle;
+import com.comp2042.model.Snake;
+import com.comp2042.model.coin.BlueCoin;
+import com.comp2042.model.coin.Coin;
+import com.comp2042.model.coin.GoldCoin;
+import com.comp2042.model.coin.RainbowCoin;
+import com.comp2042.model.coin.SilverCoin;
+import com.comp2042.view.GameView;
+import com.comp2042.view.ViewManager;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;

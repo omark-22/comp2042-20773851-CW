@@ -1,7 +1,9 @@
-package com.comp2042;
+package com.comp2042.model.coin;
 
 import com.comp2042.constant.GameConstants;
+import com.comp2042.model.Obstacle;
 import com.comp2042.model.Position;
+import com.comp2042.model.Snake;
 
 /**
  * Rainbow coin that grants a temporary speed boost when collected.
