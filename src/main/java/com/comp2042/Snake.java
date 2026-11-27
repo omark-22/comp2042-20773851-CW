@@ -1,161 +1,227 @@
 package com.comp2042;
 
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.paint.Color;
+import com.comp2042.constant.GameConstants;
+import com.comp2042.model.Direction;
+import com.comp2042.model.Position;
 
-import java.awt.*;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
+/**
+ * Pure domain model representing the player's snake on a 2D grid.
+ * Manages body segments, movement, boundary wrapping, and collision detection
+ * without any dependency on UI or graphics frameworks.
+ */
 public class Snake {
-    private Color headColor = Color.web("2eb872");
-    private Color bodyColor = Color.web("a3de83");
     private boolean dead = false;
-    private final Point head = new Point();
-    private final ArrayList<Point> body = new ArrayList<>();
-    private final int gx;
-    private final int gy;
+    private Position head;
+    private final List<Position> body = new ArrayList<>();
+    private final int gridWidth;
+    private final int gridHeight;
     private boolean ignoreBorders = false;
-    private boolean noBorder;
-    private Obstacle obstacle;
-    private Image imgInputHead = new Image("resources/views/res/snakehead.png");
-    private ImageView imageHead = new ImageView(imgInputHead);
-    private Image imgInputBody = new Image("resources/views/res/snakebody.png");
-    private ImageView imageBody = new ImageView(imgInputBody);
-    private Image imgInputTurn = new Image("resources/views/res/snaketurnleft.png");
-    private ImageView imageTurn = new ImageView(imgInputTurn);
-    private Image imgInputTail = new Image("resources/views/res/snaketail.png");
-    private ImageView imageTail = new ImageView(imgInputTail);
-    private int snakeDir = 270;
+    private boolean ghostMode = false;
+    private final boolean noBorder;
+    private final Obstacle obstacle;
+    private Direction currentDirection = Direction.LEFT;
 
-    public Snake(int x, int y, boolean noBorder, Obstacle obstacle) {
-        this.obstacle = obstacle;
+    /**
+     * Creates a new {@code Snake} positioned at the center of the board facing left.
+     *
+     * @param gridWidth  width of the grid in cells
+     * @param gridHeight height of the grid in cells
+     * @param noBorder   whether screen-edge wrapping is enabled by default
+     * @param obstacle   obstacle manager used for collision checks
+     */
+    public Snake(int gridWidth, int gridHeight, boolean noBorder, Obstacle obstacle) {
+        this.gridWidth = gridWidth;
+        this.gridHeight = gridHeight;
         this.noBorder = noBorder;
-        this.head.setLocation(x / 2, y / 2);
-        this.body.add(new Point(x / 2 + 1, y / 2));
-        this.gx = x;
-        this.gy = y;
+        this.obstacle = obstacle;
+        this.head = new Position(gridWidth / 2, gridHeight / 2);
+        this.body.add(new Position(gridWidth / 2 + 1, gridHeight / 2));
     }
 
-    public void move(char dir) {
-        body.add(new Point(head));
-        switch (dir) {
-            case 'U':
-                snakeDir = 0;
-                head.translate(0, -1);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(0, 1);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(head.getX(), gy - 1);
-                }
-                break;
+    /**
+     * Advances the snake by one grid cell in the given direction,
+     * applying border wrapping or collision checks as configured.
+     *
+     * @param direction movement direction for this tick
+     */
+    public void move(Direction direction) {
+        if (dead) {
+            return;
+        }
+        currentDirection = direction;
+        body.add(head);
+        Position nextHead = head.move(direction);
 
-            case 'D':
-                snakeDir = 180;
-                head.translate(0, 1);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(0, -1);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(head.getX(), 0);
-                }
-                break;
-
-            case 'L':
-                snakeDir = 270;
-                head.translate(-1, 0);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(1, 0);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(gx - 1, head.getY());
-                }
-                break;
-
-            case 'R':
-                snakeDir = 90;
-                head.translate(1, 0);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(-1, 0);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(0, head.getY());
-                }
-                break;
+        if (isOutOfBounds(nextHead)) {
+            if (ignoreBorders || noBorder || ghostMode) {
+                nextHead = wrapPosition(nextHead);
+            } else {
+                body.remove(body.size() - 1);
+                dead = true;
+                return;
+            }
         }
 
-        if (body.size() > 4 && hitSelf() && !body.get(0).equals(head)) {
+        if (!ghostMode && obstacle != null && obstacle.contains(nextHead)) {
+            body.remove(body.size() - 1);
             dead = true;
+            return;
         }
+
+        // Tail tip (index 0) moves forward unless a coin is eaten, so ignore index 0 during move check
+        if (!ghostMode && body.size() > 1 && body.subList(1, body.size()).contains(nextHead)) {
+            body.remove(body.size() - 1);
+            dead = true;
+            return;
+        }
+
+        head = nextHead;
     }
 
-    public int getBodyDir(int bodyCount) {
-        if (bodyCount == 0) {
-            return 0;
-        } else if (body.get(bodyCount).getY() == body.get(bodyCount - 1).getY()) {
-            return 270;
-        } else {
-            return 0;
-        }
-    }
-
+    /**
+     * Checks whether the snake's head is currently occupying the coin's position.
+     * If it did not eat the coin, removes the trailing tail segment so length stays constant.
+     *
+     * @param coin the coin to check against
+     * @return {@code true} if the snake ate the coin
+     */
     public boolean ateCoin(Coin coin) {
-        if (!head.equals(coin.getPos())) {
+        if (coin == null) {
+            if (!body.isEmpty()) {
+                body.remove(0);
+            }
+            return false;
+        }
+        boolean eaten = head.equals(coin.getPos());
+        if (!eaten && !body.isEmpty()) {
             body.remove(0);
         }
-        return head.equals(coin.getPos());
+        return eaten;
     }
 
-    private boolean borderControl() {
-        return head.getX() < 0 || head.getY() < 0 || head.getX() >= gx || head.getY() >= gy;
+    /**
+     * Shrinks the snake's body by removing up to {@code count} segments from the tail,
+     * while preserving at least {@link GameConstants#MIN_SNAKE_LENGTH} total segments.
+     *
+     * @param count maximum number of tail segments to remove
+     */
+    public void shrink(int count) {
+        int minBodySize = Math.max(1, GameConstants.MIN_SNAKE_LENGTH - 1);
+        for (int i = 0; i < count && body.size() > minBodySize; i++) {
+            body.remove(0);
+        }
     }
 
+    private boolean isOutOfBounds(Position pos) {
+        return pos.x() < 0 || pos.y() < 0 || pos.x() >= gridWidth || pos.y() >= gridHeight;
+    }
+
+    private Position wrapPosition(Position pos) {
+        int wrappedX = Math.floorMod(pos.x(), gridWidth);
+        int wrappedY = Math.floorMod(pos.y(), gridHeight);
+        return new Position(wrappedX, wrappedY);
+    }
+
+    /**
+     * Checks whether the snake head currently overlaps any of its body segments.
+     *
+     * @return {@code true} if a self-collision exists
+     */
     public boolean hitSelf() {
         return body.contains(head);
     }
 
-    public ArrayList<Point> getBody() {
-        return new ArrayList<>(body);
+    /**
+     * Returns an unmodifiable view of the snake's body positions from tail to neck.
+     *
+     * @return unmodifiable list of body positions
+     */
+    public List<Position> getBody() {
+        return Collections.unmodifiableList(body);
     }
 
-    public Point getHead() {
-        return new Point(head);
+    /**
+     * Returns the current position of the snake's head.
+     *
+     * @return head {@link Position}
+     */
+    public Position getHead() {
+        return head;
     }
 
-    public Color getHeadColor() {
-        return headColor;
+    /**
+     * Returns the total length of the snake (head + body).
+     *
+     * @return snake length in cells
+     */
+    public int getLength() {
+        return body.size() + 1;
     }
 
-    public Color getBodyColor() {
-        return bodyColor;
-    }
-
-    public boolean getDead() {
+    /**
+     * Indicates whether the snake has died from a collision.
+     *
+     * @return {@code true} if dead
+     */
+    public boolean isDead() {
         return dead;
     }
 
-    public void ignoreBorders(boolean ign) {
-        ignoreBorders = ign;
+    /**
+     * Enables or disables temporary border wrapping.
+     *
+     * @param ignore {@code true} to allow border wrapping
+     */
+    public void setIgnoreBorders(boolean ignore) {
+        this.ignoreBorders = ignore;
     }
 
-    public ImageView getImageViewHead() {
-        return imageHead;
+    /**
+     * Returns whether temporary border wrapping is active.
+     *
+     * @return {@code true} if borders are ignored
+     */
+    public boolean isIgnoreBorders() {
+        return ignoreBorders;
     }
 
-    public ImageView getImageViewBody() {
-        return imageBody;
+    /**
+     * Enables or disables Ghost Mode (passing through walls, obstacles, and body).
+     *
+     * @param ghostMode {@code true} to enable Ghost Mode
+     */
+    public void setGhostMode(boolean ghostMode) {
+        this.ghostMode = ghostMode;
     }
 
-    public ImageView getImageViewTurn() {
-        return imageTurn;
+    /**
+     * Returns whether Ghost Mode is currently active.
+     *
+     * @return {@code true} if in Ghost Mode
+     */
+    public boolean isGhostMode() {
+        return ghostMode;
     }
 
+    /**
+     * Returns the snake's current facing direction.
+     *
+     * @return current {@link Direction}
+     */
+    public Direction getCurrentDirection() {
+        return currentDirection;
+    }
+
+    /**
+     * Returns the sprite rotation angle for the snake's head.
+     *
+     * @return rotation angle in degrees
+     */
     public int getSnakeDir() {
-        return snakeDir;
-    }
-
-    public ImageView getImageViewTail() {
-        return imageTail;
+        return currentDirection.getRotationAngle();
     }
 }

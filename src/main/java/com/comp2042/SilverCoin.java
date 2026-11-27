@@ -1,20 +1,41 @@
 package com.comp2042;
 
-import javafx.scene.image.Image;
+import com.comp2042.constant.GameConstants;
+import com.comp2042.model.Position;
 
+/**
+ * Silver coin that dynamically spawns new obstacles on the grid when collected.
+ */
 public class SilverCoin extends Coin {
-    private Image image = new Image("resources/views/res/silvercoin.png");
 
-    public SilverCoin(int x, int y, Snake snek, Obstacle obstacle) {
-        super(x, y, snek, obstacle);
+    /**
+     * Spawns a SilverCoin at a random free position.
+     *
+     * @param width    grid width
+     * @param height   grid height
+     * @param snake    snake instance
+     * @param obstacle obstacle manager
+     */
+    public SilverCoin(int width, int height, Snake snake, Obstacle obstacle) {
+        super(width, height, snake, obstacle);
     }
 
-    public Image getImage() {
-        return image;
+    /**
+     * Spawns a SilverCoin at a fixed position.
+     *
+     * @param pos target position
+     */
+    public SilverCoin(Position pos) {
+        super(pos);
     }
 
+    @Override
     public int getPoints() {
-        int points = 5;
-        return points;
+        return 5;
+    }
+
+    @Override
+    public String getImagePath() {
+        return GameConstants.RES_BASE_PATH + "silvercoin.png";
     }
 }

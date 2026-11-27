@@ -1,20 +1,41 @@
 package com.comp2042;
 
-import javafx.scene.image.Image;
+import com.comp2042.constant.GameConstants;
+import com.comp2042.model.Position;
 
+/**
+ * Gold coin that awards triple points (15) when collected.
+ */
 public class GoldCoin extends Coin {
-    private Image image = new Image("resources/views/res/goldcoin.png");
 
-    public GoldCoin(int x, int y, Snake snek, Obstacle obstacle) {
-        super(x, y, snek, obstacle);
+    /**
+     * Spawns a GoldCoin at a random free position.
+     *
+     * @param width    grid width
+     * @param height   grid height
+     * @param snake    snake instance
+     * @param obstacle obstacle manager
+     */
+    public GoldCoin(int width, int height, Snake snake, Obstacle obstacle) {
+        super(width, height, snake, obstacle);
     }
 
-    public Image getImage() {
-        return image;
+    /**
+     * Spawns a GoldCoin at a fixed position.
+     *
+     * @param pos target position
+     */
+    public GoldCoin(Position pos) {
+        super(pos);
     }
 
+    @Override
     public int getPoints() {
-        int points = 15;
-        return points;
+        return 15;
+    }
+
+    @Override
+    public String getImagePath() {
+        return GameConstants.RES_BASE_PATH + "goldcoin.png";
     }
 }
