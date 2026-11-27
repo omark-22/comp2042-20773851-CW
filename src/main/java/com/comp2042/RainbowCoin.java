@@ -1,25 +1,50 @@
 package com.comp2042;
 
-import javafx.scene.image.Image;
+import com.comp2042.constant.GameConstants;
+import com.comp2042.model.Position;
 
+/**
+ * Rainbow coin that grants a temporary speed boost when collected.
+ */
 public class RainbowCoin extends Coin {
-    private Image image = new Image("resources/views/res/rainbowcoin.png");
 
-    public RainbowCoin(int x, int y, Snake snek, Obstacle obstacle) {
-        super(x, y, snek, obstacle);
+    /**
+     * Spawns a RainbowCoin at a random free position.
+     *
+     * @param width    grid width
+     * @param height   grid height
+     * @param snake    snake instance
+     * @param obstacle obstacle manager
+     */
+    public RainbowCoin(int width, int height, Snake snake, Obstacle obstacle) {
+        super(width, height, snake, obstacle);
     }
 
+    /**
+     * Spawns a RainbowCoin at a fixed position.
+     *
+     * @param pos target position
+     */
+    public RainbowCoin(Position pos) {
+        super(pos);
+    }
+
+    @Override
     public int getPoints() {
-        int points = 5;
-        return points;
+        return 5;
     }
 
+    /**
+     * Returns the speed increment applied to the game loop.
+     *
+     * @return speed bonus
+     */
     public double getSpeedBonus() {
-        double speedBonus = 5;
-        return speedBonus;
+        return 5.0;
     }
 
-    public Image getImage() {
-        return image;
+    @Override
+    public String getImagePath() {
+        return GameConstants.RES_BASE_PATH + "rainbowcoin.png";
     }
 }

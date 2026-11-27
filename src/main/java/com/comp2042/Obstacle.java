@@ -1,44 +1,101 @@
 package com.comp2042;
 
-import javafx.scene.paint.Color;
+import com.comp2042.model.Position;
 
-import java.awt.*;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Random;
 
+/**
+ * Pure domain model managing obstacle coordinates on the game grid.
+ */
 public class Obstacle {
-    private Color color = Color.BLACK;
-    private ArrayList<Point> obstacles = new ArrayList<>();
-    private int x;
-    private int y;
+    private final List<Position> obstacles = new ArrayList<>();
+    private final int width;
+    private final int height;
+    private final Random random = new Random();
 
-    public Obstacle(int x, int y) {
-       this.x = x;
-       this.y = y;
+    /**
+     * Constructs an obstacle manager for a grid of the given dimensions.
+     *
+     * @param width  grid width in cells
+     * @param height grid height in cells
+     */
+    public Obstacle(int width, int height) {
+        this.width = width;
+        this.height = height;
     }
 
-    public void newObstacles(Snake snek, Coin coin, int amount) {
+    /**
+     * Spawns {@code amount} random obstacles within valid grid bounds {@code [0, width-1] x [0, height-1]},
+     * avoiding the snake, the current coin, and existing obstacles.
+     *
+     * @param snake  current snake instance
+     * @param coin   current coin instance
+     * @param amount number of obstacles to spawn
+     */
+    public void newObstacles(Snake snake, Coin coin, int amount) {
         if (obstacles.size() > 50) {
             return;
         }
-        Random rnd = new Random();
-        Point p;
-        for (int i = 0; i < amount; i++) {
+        int freeCells = (width * height) - obstacles.size() - snake.getLength() - 1;
+        int toSpawn = Math.min(amount, Math.max(0, freeCells));
+
+        for (int i = 0; i < toSpawn; i++) {
+            Position p;
+            int attempts = 0;
             do {
-                p = new Point(rnd.nextInt(x), rnd.nextInt(y));
-            } while (coin.getPos().equals(p) || snek.getBody().contains(p) || snek.getHead().equals(p) || obstacles.contains(p));
-            obstacles.add(p);
+                p = new Position(random.nextInt(width), random.nextInt(height));
+                attempts++;
+            } while (attempts < width * height && isOccupied(p, snake, coin));
+            if (!isOccupied(p, snake, coin)) {
+                obstacles.add(p);
+            }
         }
     }
 
-    public Color getColor() {
-        return color;
+    private boolean isOccupied(Position p, Snake snake, Coin coin) {
+        boolean onCoin = coin != null && coin.getPos().equals(p);
+        return onCoin || snake.getBody().contains(p) || snake.getHead().equals(p) || obstacles.contains(p);
     }
 
-    public ArrayList<Point> getObstacles() {
-        return obstacles;
+    /**
+     * Adds a specific fixed obstacle position if it is within grid bounds and not already present.
+     *
+     * @param position target grid coordinate
+     */
+    public void addObstacle(Position position) {
+        if (position != null
+                && position.x() >= 0 && position.x() < width
+                && position.y() >= 0 && position.y() < height
+                && !obstacles.contains(position)) {
+            obstacles.add(position);
+        }
     }
 
+    /**
+     * Checks whether an obstacle occupies the given position.
+     *
+     * @param position grid coordinate to test
+     * @return {@code true} if an obstacle is at {@code position}
+     */
+    public boolean contains(Position position) {
+        return obstacles.contains(position);
+    }
+
+    /**
+     * Returns an unmodifiable list of all obstacle positions.
+     *
+     * @return unmodifiable list of obstacles
+     */
+    public List<Position> getObstacles() {
+        return Collections.unmodifiableList(obstacles);
+    }
+
+    /**
+     * Clears all obstacles from the board.
+     */
     public void reset() {
         obstacles.clear();
     }
