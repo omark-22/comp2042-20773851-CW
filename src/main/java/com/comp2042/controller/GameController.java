@@ -1,15 +1,12 @@
 package com.comp2042.controller;
 
 import com.comp2042.Main;
+import com.comp2042.factory.CoinFactory;
 import com.comp2042.model.Direction;
 import com.comp2042.model.Game;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
-import com.comp2042.model.coin.BlueCoin;
 import com.comp2042.model.coin.Coin;
-import com.comp2042.model.coin.GoldCoin;
-import com.comp2042.model.coin.RainbowCoin;
-import com.comp2042.model.coin.SilverCoin;
 import com.comp2042.view.GameView;
 import com.comp2042.view.ViewManager;
 import javafx.animation.Animation;
@@ -20,11 +17,9 @@ import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
-import java.util.Random;
-
 /**
  * Coordinates player keyboard input, the JavaFX game loop timeline,
- * coin interactions, and view updates.
+ * polymorphic coin interactions via {@link CoinFactory}, and view updates.
  */
 public class GameController {
     private Snake snake;
@@ -33,6 +28,7 @@ public class GameController {
     private final Game game;
     private final Stage stage;
     private final Obstacle obstacle;
+    private final CoinFactory coinFactory = new CoinFactory();
 
     private Direction currentDirection = Direction.LEFT;
     private boolean keyPressed = false;
@@ -57,7 +53,7 @@ public class GameController {
         this.obstacle = obstacle;
         this.animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> tick()));
         animation.setCycleCount(Animation.INDEFINITE);
-        animation.setRate(game.getSpeed());
+        animation.setRate(game.getEffectiveSpeed());
     }
 
     private void tick() {
@@ -66,14 +62,19 @@ public class GameController {
         }
         snake.move(currentDirection);
 
+        double tickSeconds = 1.0 / Math.max(1.0, animation.getRate());
+        if (game.tickPowerUpTimer(tickSeconds, snake)) {
+            animation.setRate(game.getEffectiveSpeed());
+        }
+
         if (!snake.isDead() && snake.ateCoin(coin)) {
-            powerCoin();
-            game.incScore();
+            game.collectCoin(coin, snake, obstacle);
+            animation.setRate(game.getEffectiveSpeed());
             if (game.gameWon()) {
                 gameView.drawGrid(coin, snake, obstacle, gameView.gc);
                 return;
             }
-            newCoin();
+            coin = coinFactory.createNextCoin(game, snake, obstacle);
         }
 
         keyPressed = false;
@@ -154,7 +155,8 @@ public class GameController {
         snake = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
         coin = new Coin(game.getWidth(), game.getHeight(), snake, obstacle);
 
-        animation.setRate(game.getSpeed());
+        game.clearTemporaryEffects(snake);
+        animation.setRate(game.getEffectiveSpeed());
         currentDirection = Direction.LEFT;
         keyPressed = false;
         game.resetScore();
@@ -165,41 +167,5 @@ public class GameController {
         gameView.updateScoreLabel();
 
         gameView.drawGrid(coin, snake, obstacle, gameView.gc);
-    }
-
-    private void powerCoin() {
-        animation.setRate(game.getSpeed());
-        snake.setIgnoreBorders(false);
-        if (coin.getClass().equals(RainbowCoin.class)) {
-            RainbowCoin tempCoin = (RainbowCoin) coin;
-            animation.setRate(game.getSpeed() + tempCoin.getSpeedBonus());
-        } else if (coin.getClass().equals(SilverCoin.class)) {
-            Random rnd = new Random();
-            obstacle.newObstacles(snake, coin, rnd.nextInt(game.getWidth() * game.getHeight() / 20) + 3);
-            game.decMaxScore(obstacle.getObstacles().size());
-        } else if (coin.getClass().equals(BlueCoin.class)) {
-            snake.setIgnoreBorders(true);
-        }
-        game.addPoints(coin.getPoints());
-    }
-
-    private void newCoin() {
-        if (game.isPowerUp()) {
-            Random rnd = new Random();
-            int ran = rnd.nextInt(12);
-            if (ran == 1) {
-                coin = new GoldCoin(game.getWidth(), game.getHeight(), snake, obstacle);
-            } else if (ran == 2) {
-                coin = new RainbowCoin(game.getWidth(), game.getHeight(), snake, obstacle);
-            } else if (ran == 3) {
-                coin = new BlueCoin(game.getWidth(), game.getHeight(), snake, obstacle);
-            } else if (ran == 4 && obstacle.getObstacles().isEmpty()) {
-                coin = new SilverCoin(game.getWidth(), game.getHeight(), snake, obstacle);
-            } else {
-                coin = new Coin(game.getWidth(), game.getHeight(), snake, obstacle);
-            }
-        } else {
-            coin = new Coin(game.getWidth(), game.getHeight(), snake, obstacle);
-        }
     }
 }

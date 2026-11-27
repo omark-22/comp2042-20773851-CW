@@ -4,11 +4,14 @@ import com.comp2042.constant.GameConstants;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Position;
 import com.comp2042.model.Snake;
+import com.comp2042.strategy.SpeedBoostStrategy;
 
 /**
  * Rainbow coin that grants a temporary speed boost when collected.
  */
 public class RainbowCoin extends Coin {
+
+    private static final double SPEED_BONUS = 5.0;
 
     /**
      * Spawns a RainbowCoin at a random free position.
@@ -19,7 +22,7 @@ public class RainbowCoin extends Coin {
      * @param obstacle obstacle manager
      */
     public RainbowCoin(int width, int height, Snake snake, Obstacle obstacle) {
-        super(width, height, snake, obstacle);
+        super(width, height, snake, obstacle, new SpeedBoostStrategy(SPEED_BONUS));
     }
 
     /**
@@ -28,7 +31,7 @@ public class RainbowCoin extends Coin {
      * @param pos target position
      */
     public RainbowCoin(Position pos) {
-        super(pos);
+        super(pos, new SpeedBoostStrategy(SPEED_BONUS));
     }
 
     @Override
@@ -36,13 +39,9 @@ public class RainbowCoin extends Coin {
         return 5;
     }
 
-    /**
-     * Returns the speed increment applied to the game loop.
-     *
-     * @return speed bonus
-     */
+    /** @return speed bonus increment */
     public double getSpeedBonus() {
-        return 5.0;
+        return SPEED_BONUS;
     }
 
     @Override
