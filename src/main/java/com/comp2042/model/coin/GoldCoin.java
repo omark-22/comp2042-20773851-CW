@@ -1,7 +1,10 @@
-package com.comp2042;
+package com.comp2042.model.coin;
 
 import com.comp2042.constant.GameConstants;
+import com.comp2042.model.Obstacle;
 import com.comp2042.model.Position;
+import com.comp2042.model.Snake;
+import com.comp2042.strategy.StandardCoinStrategy;
 
 /**
  * Gold coin that awards triple points (15) when collected.
@@ -17,7 +20,7 @@ public class GoldCoin extends Coin {
      * @param obstacle obstacle manager
      */
     public GoldCoin(int width, int height, Snake snake, Obstacle obstacle) {
-        super(width, height, snake, obstacle);
+        super(width, height, snake, obstacle, new StandardCoinStrategy());
     }
 
     /**
@@ -26,7 +29,7 @@ public class GoldCoin extends Coin {
      * @param pos target position
      */
     public GoldCoin(Position pos) {
-        super(pos);
+        super(pos, new StandardCoinStrategy());
     }
 
     @Override

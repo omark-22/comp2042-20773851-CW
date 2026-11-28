@@ -1,8 +1,11 @@
-package com.comp2042;
+package com.comp2042.view;
 
 import com.comp2042.constant.GameConstants;
+import com.comp2042.model.Game;
+import com.comp2042.model.Obstacle;
 import com.comp2042.model.Position;
-import com.comp2042.view.ResourceLoader;
+import com.comp2042.model.Snake;
+import com.comp2042.model.coin.Coin;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
@@ -24,6 +27,8 @@ import java.util.Map;
  * for the Snake game board.
  */
 public class GameView {
+
+    private static final Color DEFAULT_BOARD_COLOR = Color.web("feffe4");
 
     public Canvas gridCanvas;
     public GraphicsContext gc;
@@ -134,7 +139,7 @@ public class GameView {
      */
     public void drawGrid(Coin coin, Snake snake, Obstacle obstacle, GraphicsContext gc) {
         double cellSize = game.getMultiplier() * fullScale;
-        gc.setFill(game.getColor());
+        gc.setFill(DEFAULT_BOARD_COLOR);
         gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
 
         if (coin != null) {
@@ -227,15 +232,15 @@ public class GameView {
         int sx = dx1 + dx2;
         int sy = dy1 + dy2;
         if (sx > 0 && sy < 0) {
-            return 180; // connects right and up
+            return 180;
         }
         if (sx > 0 && sy > 0) {
-            return 270; // connects right and down
+            return 270;
         }
         if (sx < 0 && sy < 0) {
-            return 90;  // connects left and up
+            return 90;
         }
-        return 0;       // connects left and down
+        return 0;
     }
 
     private Image rotateSprite(ImageView view, int angle) {

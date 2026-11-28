@@ -1,22 +1,33 @@
-package com.comp2042;
+package com.comp2042.controller;
 
+import com.comp2042.Main;
+import com.comp2042.constant.GameConstants;
+import com.comp2042.model.Game;
+import com.comp2042.model.Obstacle;
+import com.comp2042.model.Snake;
+import com.comp2042.model.coin.Coin;
+import com.comp2042.view.GameView;
+import com.comp2042.view.ViewManager;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
+/**
+ * Controller for the main menu FXML scene, responsible for starting gameplay sessions.
+ */
 public class MainMenuController {
 
-    private static final int X_VALUE = 20;
-    private static final int Y_VALUE = 20;
     private static final boolean POWER_UP = true;
     private static final char DIFFICULTY = 'N';
 
     private Scene gameScene;
+    private final ViewManager viewManager = Main.getViewManager();
 
-    private ViewManager viewManager = Main.getViewManager();
-
+    /**
+     * Handles the Start button click by initializing the game stage and launching gameplay.
+     */
     public void handleStart() {
         viewManager.initGameStage();
 
@@ -28,7 +39,7 @@ public class MainMenuController {
     }
 
     private void launchSnake(Stage gameStage) {
-        Game game = new Game(X_VALUE, Y_VALUE, POWER_UP, DIFFICULTY);
+        Game game = new Game(GameConstants.DEFAULT_GRID_WIDTH, GameConstants.DEFAULT_GRID_HEIGHT, POWER_UP, DIFFICULTY);
         Obstacle obstacle = new Obstacle(game.getWidth(), game.getHeight());
         Snake snake = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
         Coin coin = new Coin(game.getWidth(), game.getHeight(), snake, obstacle);
@@ -44,20 +55,17 @@ public class MainMenuController {
         gameView.makeScene(gameScene, snake, coin);
         gamePane.getChildren().addAll(gameView.gridCanvas, gameView.gameOverLabel, gameView.gameWonLabel, gameView.scoreLabel);
         gamePane.setPadding(new Insets(20));
-        gamePane.setAlignment(gameView.gameOverLabel, Pos.TOP_CENTER);
-        gamePane.setAlignment(gameView.gameWonLabel, Pos.TOP_CENTER);
-        gamePane.setAlignment(gameView.scoreLabel, Pos.BOTTOM_CENTER);
+        StackPane.setAlignment(gameView.gameOverLabel, Pos.TOP_CENTER);
+        StackPane.setAlignment(gameView.gameWonLabel, Pos.TOP_CENTER);
+        StackPane.setAlignment(gameView.scoreLabel, Pos.BOTTOM_CENTER);
     }
 
+    /**
+     * Returns the application {@link ViewManager}.
+     *
+     * @return view manager instance
+     */
     public ViewManager getViewManager() {
         return viewManager;
-    }
-
-    public static int getxValue() {
-        return X_VALUE;
-    }
-
-    public static int getyValue() {
-        return Y_VALUE;
     }
 }

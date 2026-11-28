@@ -1,7 +1,10 @@
-package com.comp2042;
+package com.comp2042.model.coin;
 
 import com.comp2042.constant.GameConstants;
+import com.comp2042.model.Obstacle;
 import com.comp2042.model.Position;
+import com.comp2042.model.Snake;
+import com.comp2042.strategy.BorderPassStrategy;
 
 /**
  * Blue coin that grants temporary border-wrapping ability when collected.
@@ -17,7 +20,7 @@ public class BlueCoin extends Coin {
      * @param obstacle obstacle manager
      */
     public BlueCoin(int width, int height, Snake snake, Obstacle obstacle) {
-        super(width, height, snake, obstacle);
+        super(width, height, snake, obstacle, new BorderPassStrategy());
     }
 
     /**
@@ -26,7 +29,7 @@ public class BlueCoin extends Coin {
      * @param pos target position
      */
     public BlueCoin(Position pos) {
-        super(pos);
+        super(pos, new BorderPassStrategy());
     }
 
     @Override

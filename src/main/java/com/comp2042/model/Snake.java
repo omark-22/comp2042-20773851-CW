@@ -1,8 +1,7 @@
-package com.comp2042;
+package com.comp2042.model;
 
 import com.comp2042.constant.GameConstants;
-import com.comp2042.model.Direction;
-import com.comp2042.model.Position;
+import com.comp2042.model.coin.Coin;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -72,7 +71,6 @@ public class Snake {
             return;
         }
 
-        // Tail tip (index 0) moves forward unless a coin is eaten, so ignore index 0 during move check
         if (!ghostMode && body.size() > 1 && body.subList(1, body.size()).contains(nextHead)) {
             body.remove(body.size() - 1);
             dead = true;

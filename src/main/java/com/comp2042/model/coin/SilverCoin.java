@@ -1,7 +1,10 @@
-package com.comp2042;
+package com.comp2042.model.coin;
 
 import com.comp2042.constant.GameConstants;
+import com.comp2042.model.Obstacle;
 import com.comp2042.model.Position;
+import com.comp2042.model.Snake;
+import com.comp2042.strategy.SpawnObstaclesStrategy;
 
 /**
  * Silver coin that dynamically spawns new obstacles on the grid when collected.
@@ -17,7 +20,7 @@ public class SilverCoin extends Coin {
      * @param obstacle obstacle manager
      */
     public SilverCoin(int width, int height, Snake snake, Obstacle obstacle) {
-        super(width, height, snake, obstacle);
+        super(width, height, snake, obstacle, new SpawnObstaclesStrategy());
     }
 
     /**
@@ -26,7 +29,7 @@ public class SilverCoin extends Coin {
      * @param pos target position
      */
     public SilverCoin(Position pos) {
-        super(pos);
+        super(pos, new SpawnObstaclesStrategy());
     }
 
     @Override
