@@ -1,12 +1,15 @@
 package com.comp2042.controller;
 
 import com.comp2042.Main;
+import com.comp2042.event.GameEventType;
 import com.comp2042.factory.CoinFactory;
 import com.comp2042.model.Direction;
 import com.comp2042.model.Game;
+import com.comp2042.model.GameState;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
 import com.comp2042.model.coin.Coin;
+import com.comp2042.service.AudioService;
 import com.comp2042.view.GameView;
 import com.comp2042.view.ViewManager;
 import javafx.animation.Animation;
@@ -17,11 +20,16 @@ import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 /**
- * Coordinates player keyboard input, the JavaFX game loop timeline,
- * polymorphic coin interactions via {@link CoinFactory}, and view updates.
+ * Coordinates player keyboard input (via buffered direction queue), the JavaFX game loop timeline,
+ * polymorphic coin interactions, audio feedback, and view updates.
  */
 public class GameController {
+    private static final int MAX_INPUT_QUEUE = 2;
+
     private Snake snake;
     private Coin coin;
     private final GameView gameView;
@@ -29,13 +37,14 @@ public class GameController {
     private final Stage stage;
     private final Obstacle obstacle;
     private final CoinFactory coinFactory = new CoinFactory();
+    private final AudioService audioService = new AudioService();
 
     private Direction currentDirection = Direction.LEFT;
-    private boolean keyPressed = false;
+    private final Deque<Direction> directionQueue = new ArrayDeque<>();
     private final Timeline animation;
 
     /**
-     * Constructs a {@code GameController} and configures the game tick timeline.
+     * Constructs a {@code GameController} and configures the game tick timeline and audio observer.
      *
      * @param snake    initial snake instance
      * @param coin     initial coin instance
@@ -51,14 +60,19 @@ public class GameController {
         this.game = game;
         this.stage = stage;
         this.obstacle = obstacle;
+        this.game.addListener(audioService);
         this.animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> tick()));
         animation.setCycleCount(Animation.INDEFINITE);
         animation.setRate(game.getEffectiveSpeed());
     }
 
     private void tick() {
-        if (snake.isDead()) {
+        if (snake.isDead() || game.getState() != GameState.PLAYING) {
             return;
+        }
+
+        if (!directionQueue.isEmpty()) {
+            currentDirection = directionQueue.pollFirst();
         }
         snake.move(currentDirection);
 
@@ -71,13 +85,22 @@ public class GameController {
             game.collectCoin(coin, snake, obstacle);
             animation.setRate(game.getEffectiveSpeed());
             if (game.gameWon()) {
+                game.setState(GameState.GAME_WON);
+                game.notifyListeners(GameEventType.GAME_WON);
+                animation.stop();
                 gameView.drawGrid(coin, snake, obstacle, gameView.gc);
+                gameView.gameWon();
+                gameView.updateScoreLabel();
                 return;
             }
             coin = coinFactory.createNextCoin(game, snake, obstacle);
         }
 
-        keyPressed = false;
+        if (snake.isDead()) {
+            game.setState(GameState.GAME_OVER);
+            game.notifyListeners(GameEventType.GAME_OVER);
+            animation.stop();
+        }
 
         if (!snake.isDead() || snake.hitSelf()) {
             gameView.drawGrid(coin, snake, obstacle, gameView.gc);
@@ -89,29 +112,38 @@ public class GameController {
     }
 
     /**
-     * Processes keyboard events for snake movement, pausing, restarting, fullscreen, and returning to menu.
+     * Processes keyboard events for snake movement, pausing, restarting, audio mute, fullscreen, and menu navigation.
      *
      * @param event key press event
      */
     public void handle(KeyEvent event) {
         KeyCode code = event.getCode();
-        if (code.isArrowKey()) {
-            animation.play();
-        }
 
         Direction requested = mapKeyToDirection(code);
-        if (requested != null && !keyPressed && !requested.isOpposite(currentDirection)) {
-            currentDirection = requested;
-            keyPressed = true;
+        if (requested != null) {
+            if (game.getState() == GameState.READY) {
+                game.setState(GameState.PLAYING);
+                animation.play();
+            }
+            if (game.getState() == GameState.PLAYING && directionQueue.size() < MAX_INPUT_QUEUE) {
+                Direction reference = directionQueue.isEmpty() ? currentDirection : directionQueue.peekLast();
+                if (requested != reference && !requested.isOpposite(reference)) {
+                    directionQueue.addLast(requested);
+                }
+            }
         }
 
         if (code.equals(KeyCode.P)) {
-            animation.stop();
+            togglePause();
         }
 
-        if (code.equals(KeyCode.TAB)) {
+        if (code.equals(KeyCode.M)) {
+            audioService.toggleMute();
+        }
+
+        if (code.equals(KeyCode.TAB) || code.equals(KeyCode.R)) {
             reset();
-            gameView.scoreLabel.setText("Score: " + game.getScorePoints());
+            gameView.updateScoreLabel();
         }
 
         if (code.equals(KeyCode.PLUS)) {
@@ -138,12 +170,22 @@ public class GameController {
         }
     }
 
+    private void togglePause() {
+        if (game.getState() == GameState.PLAYING) {
+            game.setState(GameState.PAUSED);
+            animation.pause();
+        } else if (game.getState() == GameState.PAUSED) {
+            game.setState(GameState.PLAYING);
+            animation.play();
+        }
+    }
+
     private Direction mapKeyToDirection(KeyCode code) {
         return switch (code) {
-            case LEFT -> Direction.LEFT;
-            case RIGHT -> Direction.RIGHT;
-            case UP -> Direction.UP;
-            case DOWN -> Direction.DOWN;
+            case LEFT, A -> Direction.LEFT;
+            case RIGHT, D -> Direction.RIGHT;
+            case UP, W -> Direction.UP;
+            case DOWN, S -> Direction.DOWN;
             default -> null;
         };
     }
@@ -152,15 +194,18 @@ public class GameController {
         animation.jumpTo(Duration.ZERO);
         animation.stop();
 
+        obstacle.reset();
         snake = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
         coin = new Coin(game.getWidth(), game.getHeight(), snake, obstacle);
 
         game.clearTemporaryEffects(snake);
+        game.resetScore();
+        game.setState(GameState.READY);
+        game.notifyListeners(GameEventType.GAME_RESET);
+
         animation.setRate(game.getEffectiveSpeed());
         currentDirection = Direction.LEFT;
-        keyPressed = false;
-        game.resetScore();
-        obstacle.reset();
+        directionQueue.clear();
 
         gameView.gameWon();
         gameView.gameOver(snake);

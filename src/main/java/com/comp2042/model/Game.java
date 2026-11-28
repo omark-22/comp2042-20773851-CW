@@ -1,12 +1,17 @@
 package com.comp2042.model;
 
 import com.comp2042.constant.GameConstants;
+import com.comp2042.event.GameEventListener;
+import com.comp2042.event.GameEventType;
 import com.comp2042.model.coin.Coin;
 import com.comp2042.strategy.PowerUpContext;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Core game state model encapsulating board dimensions, speed modifiers, scoring,
- * active power-up timers, border rules, and win-condition tracking.
+ * active power-up timers, observer notifications, border rules, and win-condition tracking.
  */
 public class Game {
     private final int width;
@@ -22,6 +27,8 @@ public class Game {
     private boolean noBorder;
     private String activePowerUpName = "";
     private double powerUpRemainingSeconds = 0.0;
+    private GameState state = GameState.READY;
+    private final List<GameEventListener> listeners = new ArrayList<>();
 
     /**
      * Constructs a new {@code Game} configuration.
@@ -65,6 +72,53 @@ public class Game {
         coin.applyEffect(new PowerUpContext(this, snake, obstacle, coin));
         addPoints(coin.getPoints());
         incScore();
+        notifyListeners(GameEventType.COIN_COLLECTED);
+    }
+
+    /**
+     * Registers an observer to receive game lifecycle events.
+     *
+     * @param listener observer to add
+     */
+    public void addListener(GameEventListener listener) {
+        if (listener != null && !listeners.contains(listener)) {
+            listeners.add(listener);
+        }
+    }
+
+    /**
+     * Removes a previously registered observer.
+     *
+     * @param listener observer to remove
+     */
+    public void removeListener(GameEventListener listener) {
+        listeners.remove(listener);
+    }
+
+    /**
+     * Broadcasts an event to all registered {@link GameEventListener} instances.
+     *
+     * @param eventType event kind
+     */
+    public void notifyListeners(GameEventType eventType) {
+        for (GameEventListener listener : List.copyOf(listeners)) {
+            listener.onGameEvent(eventType, this);
+        }
+    }
+
+    /** @return current {@link GameState} */
+    public GameState getState() {
+        return state;
+    }
+
+    /**
+     * Updates the current {@link GameState} and notifies observers.
+     *
+     * @param state new state
+     */
+    public void setState(GameState state) {
+        this.state = state;
+        notifyListeners(GameEventType.STATE_CHANGED);
     }
 
     /**
