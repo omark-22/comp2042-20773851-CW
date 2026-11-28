@@ -2,6 +2,9 @@ package com.comp2042.view;
 
 import com.comp2042.constant.GameConstants;
 import com.comp2042.model.Game;
+import com.comp2042.model.GameMode;
+import com.comp2042.model.GameState;
+import com.comp2042.model.Level;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Position;
 import com.comp2042.model.Snake;
@@ -23,18 +26,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Handles JavaFX Canvas rendering, sprite rotation, HUD labels, and fullscreen scaling
- * for the Snake game board.
+ * Handles JavaFX Canvas rendering, sprite rotation, level themes, HUD labels,
+ * and fullscreen scaling for the Snake game board.
  */
 public class GameView {
-
-    private static final Color DEFAULT_BOARD_COLOR = Color.web("feffe4");
 
     public Canvas gridCanvas;
     public GraphicsContext gc;
 
     public Label gameOverLabel;
     public Label gameWonLabel;
+    public Label levelCompleteLabel;
     public Label scoreLabel;
     private boolean gameOverVis = false;
     private boolean gameWonVis = false;
@@ -67,16 +69,17 @@ public class GameView {
     /**
      * Initializes the canvas and overlay labels for the gameplay scene.
      *
-     * @param scene target gameplay scene
-     * @param snake initial snake
-     * @param coin  initial coin
+     * @param scene    target gameplay scene
+     * @param snake    initial snake
+     * @param coin     initial coin
+     * @param obstacle initial obstacles
      */
-    public void makeScene(Scene scene, Snake snake, Coin coin) {
+    public void makeScene(Scene scene, Snake snake, Coin coin, Obstacle obstacle) {
         gridCanvas = new Canvas(scene.getWidth(), scene.getHeight());
         initX = scene.getWidth();
         initY = scene.getHeight();
         gc = gridCanvas.getGraphicsContext2D();
-        drawGrid(coin, snake, null, gc);
+        drawGrid(coin, snake, obstacle, gc);
 
         String css = ResourceLoader.getResourceExternalForm(GameConstants.STYLESHEET);
 
@@ -90,11 +93,26 @@ public class GameView {
         gameWonLabel.getStylesheets().add(css);
         gameWonLabel.setVisible(false);
 
-        scoreLabel = new Label("Score: " + game.getScorePoints());
+        levelCompleteLabel = new Label("LEVEL COMPLETE!\nPress SPACE for Next Level");
+        levelCompleteLabel.setStyle("-fx-font-size: 18; -fx-font-weight: bold; -fx-background-color: rgba(255,255,255,0.88); -fx-padding: 12; -fx-text-fill: #2c3e50;");
+        levelCompleteLabel.setVisible(false);
+
+        scoreLabel = new Label(formatHudText());
         scoreLabel.setId("scoreLabel");
         scoreLabel.getStylesheets().add(css);
-        scoreLabel.setFont(new Font("Arial", 20));
+        scoreLabel.setFont(new Font("Arial", 16));
         scoreLabel.setVisible(true);
+    }
+
+    /**
+     * Backward-compatible scene initialization helper.
+     *
+     * @param scene target scene
+     * @param snake initial snake
+     * @param coin  initial coin
+     */
+    public void makeScene(Scene scene, Snake snake, Coin coin) {
+        makeScene(scene, snake, coin, null);
     }
 
     /**
@@ -130,7 +148,7 @@ public class GameView {
     }
 
     /**
-     * Renders the background, coin, snake segments, and obstacles onto the canvas.
+     * Renders the themed background, coin, snake segments, and obstacles onto the canvas.
      *
      * @param coin     active coin
      * @param snake    active snake
@@ -139,7 +157,8 @@ public class GameView {
      */
     public void drawGrid(Coin coin, Snake snake, Obstacle obstacle, GraphicsContext gc) {
         double cellSize = game.getMultiplier() * fullScale;
-        gc.setFill(DEFAULT_BOARD_COLOR);
+        Level level = game.getCurrentLevel();
+        gc.setFill(Color.web(level.getBoardColorHex()));
         gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
 
         if (coin != null) {
@@ -156,7 +175,7 @@ public class GameView {
         drawHead(snake, cellSize);
 
         if (obstacle != null) {
-            gc.setFill(Color.BLACK);
+            gc.setFill(Color.web(level.getObstacleColorHex()));
             for (Position point : obstacle.getObstacles()) {
                 gc.fillRect(point.x() * cellSize, point.y() * cellSize, cellSize, cellSize);
             }
@@ -266,7 +285,7 @@ public class GameView {
     }
 
     /**
-     * Updates visibility of the You Won label based on game state.
+     * Updates visibility of the You Won and Level Complete banners based on game state.
      */
     public void gameWon() {
         if (game.gameWon() && !gameWonVis) {
@@ -276,12 +295,24 @@ public class GameView {
             gameWonVis = false;
             gameWonLabel.setVisible(false);
         }
+        if (levelCompleteLabel != null) {
+            levelCompleteLabel.setVisible(game.getState() == GameState.LEVEL_COMPLETE);
+        }
     }
 
     /**
-     * Refreshes the score HUD label.
+     * Refreshes the score and level HUD label.
      */
     public void updateScoreLabel() {
-        scoreLabel.setText("Score: " + game.getScorePoints());
+        scoreLabel.setText(formatHudText());
+    }
+
+    private String formatHudText() {
+        if (game.getMode() == GameMode.CAMPAIGN) {
+            Level lvl = game.getCurrentLevel();
+            return String.format("Score: %d / %d  |  L%d: %s",
+                    game.getScorePoints(), lvl.getTargetScore(), lvl.getLevelNumber(), lvl.getName());
+        }
+        return "Score: " + game.getScorePoints();
     }
 }

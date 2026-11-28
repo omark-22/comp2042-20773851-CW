@@ -24,8 +24,8 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * Coordinates player keyboard input (via buffered direction queue), the JavaFX game loop timeline,
- * polymorphic coin interactions, audio feedback, and view updates.
+ * Coordinates player keyboard input, game loop ticks, campaign level progression,
+ * polymorphic coin effects, audio feedback, and view updates.
  */
 public class GameController {
     private static final int MAX_INPUT_QUEUE = 2;
@@ -84,6 +84,17 @@ public class GameController {
         if (!snake.isDead() && snake.ateCoin(coin)) {
             game.collectCoin(coin, snake, obstacle);
             animation.setRate(game.getEffectiveSpeed());
+
+            if (game.shouldAdvanceLevel()) {
+                game.advanceToNextLevel(obstacle);
+                game.setState(GameState.LEVEL_COMPLETE);
+                animation.stop();
+                gameView.drawGrid(coin, snake, obstacle, gameView.gc);
+                gameView.gameWon();
+                gameView.updateScoreLabel();
+                return;
+            }
+
             if (game.gameWon()) {
                 game.setState(GameState.GAME_WON);
                 game.notifyListeners(GameEventType.GAME_WON);
@@ -112,12 +123,18 @@ public class GameController {
     }
 
     /**
-     * Processes keyboard events for snake movement, pausing, restarting, audio mute, fullscreen, and menu navigation.
+     * Processes keyboard events for snake movement, level advancement, pausing,
+     * restarting, audio mute, fullscreen, and menu navigation.
      *
      * @param event key press event
      */
     public void handle(KeyEvent event) {
         KeyCode code = event.getCode();
+
+        if (game.getState() == GameState.LEVEL_COMPLETE && (code == KeyCode.SPACE || code == KeyCode.ENTER)) {
+            startNextLevel();
+            return;
+        }
 
         Direction requested = mapKeyToDirection(code);
         if (requested != null) {
@@ -170,6 +187,19 @@ public class GameController {
         }
     }
 
+    private void startNextLevel() {
+        snake = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
+        coin = coinFactory.createNextCoin(game, snake, obstacle);
+        currentDirection = Direction.LEFT;
+        directionQueue.clear();
+        animation.setRate(game.getEffectiveSpeed());
+        game.setState(GameState.READY);
+        gameView.gameWon();
+        gameView.gameOver(snake);
+        gameView.updateScoreLabel();
+        gameView.drawGrid(coin, snake, obstacle, gameView.gc);
+    }
+
     private void togglePause() {
         if (game.getState() == GameState.PLAYING) {
             game.setState(GameState.PAUSED);
@@ -194,12 +224,11 @@ public class GameController {
         animation.jumpTo(Duration.ZERO);
         animation.stop();
 
-        obstacle.reset();
+        game.resetToFirstLevel(obstacle);
         snake = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
         coin = new Coin(game.getWidth(), game.getHeight(), snake, obstacle);
 
         game.clearTemporaryEffects(snake);
-        game.resetScore();
         game.setState(GameState.READY);
         game.notifyListeners(GameEventType.GAME_RESET);
 
