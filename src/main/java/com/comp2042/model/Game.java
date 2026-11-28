@@ -3,6 +3,7 @@ package com.comp2042.model;
 import com.comp2042.constant.GameConstants;
 import com.comp2042.event.GameEventListener;
 import com.comp2042.event.GameEventType;
+import com.comp2042.factory.LevelFactory;
 import com.comp2042.model.coin.Coin;
 import com.comp2042.strategy.PowerUpContext;
 
@@ -10,8 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Core game state model encapsulating board dimensions, speed modifiers, scoring,
- * active power-up timers, observer notifications, border rules, and win-condition tracking.
+ * Core game state model encapsulating board dimensions, difficulty, campaign level progression,
+ * speed modifiers, scoring, active power-up timers, observer notifications, and win conditions.
  */
 public class Game {
     private final int width;
@@ -20,6 +21,9 @@ public class Game {
     private int maxScore;
     private final double multiplier;
     private int scorePoints;
+    private final Difficulty difficulty;
+    private final GameMode mode;
+    private Level currentLevel;
     private double baseSpeed;
     private double speedOffset = 0.0;
     private double speedFactor = 1.0;
@@ -31,7 +35,7 @@ public class Game {
     private final List<GameEventListener> listeners = new ArrayList<>();
 
     /**
-     * Constructs a new {@code Game} configuration.
+     * Constructs a new {@code Game} using a legacy difficulty character code.
      *
      * @param width      grid width in cells
      * @param height     grid height in cells
@@ -39,23 +43,84 @@ public class Game {
      * @param difficulty difficulty code ('E', 'N', or 'H')
      */
     public Game(int width, int height, boolean powerUp, char difficulty) {
-        if (difficulty == 'E') {
-            this.baseSpeed = 8.5;
-            this.noBorder = true;
-        } else if (difficulty == 'H') {
-            this.baseSpeed = 13.0;
-            this.noBorder = false;
-        } else {
-            this.baseSpeed = 8.5;
-            this.noBorder = false;
-        }
-        this.powerUp = powerUp;
+        this(width, height, powerUp, Difficulty.fromCode(difficulty), GameMode.CLASSIC);
+    }
+
+    /**
+     * Constructs a new {@code Game} with explicit {@link Difficulty} and {@link GameMode}.
+     *
+     * @param width      grid width in cells
+     * @param height     grid height in cells
+     * @param powerUp    whether power-up coins are enabled
+     * @param difficulty selected difficulty tier
+     * @param mode       selected gameplay mode
+     */
+    public Game(int width, int height, boolean powerUp, Difficulty difficulty, GameMode mode) {
         this.width = width;
         this.height = height;
+        this.powerUp = powerUp;
+        this.difficulty = difficulty != null ? difficulty : Difficulty.NORMAL;
+        this.mode = mode != null ? mode : GameMode.CAMPAIGN;
+        this.currentLevel = LevelFactory.createLevel(1, width, height);
         this.maxScore = width * height - 2;
         this.multiplier = (height > GameConstants.COMPACT_GRID_THRESHOLD)
                 ? GameConstants.COMPACT_CELL_SIZE
                 : GameConstants.DEFAULT_CELL_SIZE;
+        applyLevelSettings(null);
+    }
+
+    /**
+     * Applies current level speed, border rules, and fixed obstacles.
+     *
+     * @param obstacle obstacle manager to populate (may be null)
+     */
+    public void applyLevelSettings(Obstacle obstacle) {
+        this.baseSpeed = difficulty.getBaseSpeed() * currentLevel.getSpeedMultiplier();
+        this.noBorder = difficulty.isDefaultNoBorder() && !currentLevel.isForceSolidBorders();
+        if (obstacle != null) {
+            obstacle.reset();
+            for (Position wall : currentLevel.getPresetObstacles()) {
+                obstacle.addObstacle(wall);
+            }
+        }
+    }
+
+    /**
+     * Checks if the player has met the score threshold to advance to the next campaign level.
+     *
+     * @return {@code true} if campaign progression should trigger
+     */
+    public boolean shouldAdvanceLevel() {
+        return mode == GameMode.CAMPAIGN
+                && currentLevel.getLevelNumber() < LevelFactory.TOTAL_LEVELS
+                && scorePoints >= currentLevel.getTargetScore();
+    }
+
+    /**
+     * Advances the game to the next campaign level and updates obstacles and speed.
+     *
+     * @param obstacle obstacle manager to reconfigure for the new level
+     */
+    public void advanceToNextLevel(Obstacle obstacle) {
+        int nextLevelNum = Math.min(LevelFactory.TOTAL_LEVELS, currentLevel.getLevelNumber() + 1);
+        this.currentLevel = LevelFactory.createLevel(nextLevelNum, width, height);
+        applyLevelSettings(obstacle);
+        this.speedOffset = 0.0;
+        this.speedFactor = 1.0;
+        this.activePowerUpName = "";
+        this.powerUpRemainingSeconds = 0.0;
+        notifyListeners(GameEventType.LEVEL_COMPLETED);
+    }
+
+    /**
+     * Resets campaign progression back to Level 1 and zeroes scores.
+     *
+     * @param obstacle obstacle manager to reset
+     */
+    public void resetToFirstLevel(Obstacle obstacle) {
+        this.currentLevel = LevelFactory.createLevel(1, width, height);
+        resetScore();
+        applyLevelSettings(obstacle);
     }
 
     /**
@@ -157,17 +222,19 @@ public class Game {
     }
 
     /**
-     * Checks whether the player has collected enough coins to win the board.
+     * Checks whether the player has won the current mode (cleared final level in Campaign,
+     * or filled all available cells in Classic mode).
      *
-     * @return {@code true} if coins collected equals or exceeds {@code maxScore}
+     * @return {@code true} if win condition is satisfied
      */
     public boolean gameWon() {
+        if (mode == GameMode.CAMPAIGN && currentLevel.getLevelNumber() >= LevelFactory.TOTAL_LEVELS) {
+            return scorePoints >= currentLevel.getTargetScore() || coinsCollected >= maxScore;
+        }
         return coinsCollected >= maxScore;
     }
 
-    /**
-     * Increments the collected coin counter.
-     */
+    /** Increments the collected coin counter. */
     public void incScore() {
         coinsCollected++;
     }
@@ -236,7 +303,7 @@ public class Game {
     }
 
     /**
-     * Sets additive speed offset (used by speed boost power-ups).
+     * Sets additive speed offset.
      *
      * @param speedOffset additive rate delta
      */
@@ -245,7 +312,7 @@ public class Game {
     }
 
     /**
-     * Sets multiplicative speed factor (used by freeze/slow-motion power-ups).
+     * Sets multiplicative speed factor.
      *
      * @param speedFactor multiplicative speed scale
      */
@@ -257,7 +324,7 @@ public class Game {
      * Records the active power-up name and remaining duration for HUD display.
      *
      * @param name     power-up label
-     * @param duration duration in seconds (0 for instant/single-pickup indicator)
+     * @param duration duration in seconds
      */
     public void setActivePowerUp(String name, double duration) {
         this.activePowerUpName = name == null ? "" : name;
@@ -277,5 +344,20 @@ public class Game {
     /** @return {@code true} if borders wrap around */
     public boolean isNoBorder() {
         return noBorder;
+    }
+
+    /** @return active {@link Level} */
+    public Level getCurrentLevel() {
+        return currentLevel;
+    }
+
+    /** @return selected {@link Difficulty} */
+    public Difficulty getDifficulty() {
+        return difficulty;
+    }
+
+    /** @return selected {@link GameMode} */
+    public GameMode getMode() {
+        return mode;
     }
 }
