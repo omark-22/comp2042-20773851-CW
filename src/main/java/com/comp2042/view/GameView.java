@@ -162,22 +162,49 @@ public class GameView {
         gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
 
         if (coin != null) {
-            Image coinImg = getCachedImage(coin.getImagePath());
-            double coinSize = Math.max(1.0, cellSize - 3.0 * fullScale);
-            gc.drawImage(coinImg, coin.getPos().x() * cellSize, coin.getPos().y() * cellSize, coinSize, coinSize);
+            drawCoin(coin, cellSize);
         }
 
+        gc.save();
+        if (snake.isGhostMode()) {
+            gc.setGlobalAlpha(0.55);
+        }
         List<Position> body = snake.getBody();
         for (int i = 0; i < body.size(); i++) {
             drawBodySegment(snake, body, i, cellSize);
         }
 
         drawHead(snake, cellSize);
+        gc.restore();
 
         if (obstacle != null) {
             gc.setFill(Color.web(level.getObstacleColorHex()));
             for (Position point : obstacle.getObstacles()) {
                 gc.fillRect(point.x() * cellSize, point.y() * cellSize, cellSize, cellSize);
+            }
+        }
+    }
+
+    private void drawCoin(Coin coin, double cellSize) {
+        String imagePath = coin.getImagePath();
+        double x = coin.getPos().x() * cellSize;
+        double y = coin.getPos().y() * cellSize;
+        double coinSize = Math.max(1.0, cellSize - 3.0 * fullScale);
+
+        if (imagePath != null) {
+            Image coinImg = getCachedImage(imagePath);
+            gc.drawImage(coinImg, x, y, coinSize, coinSize);
+        } else {
+            gc.setFill(Color.web(coin.getDisplayColorHex()));
+            gc.fillOval(x + 1.5 * fullScale, y + 1.5 * fullScale, coinSize, coinSize);
+            gc.setStroke(Color.WHITE);
+            gc.setLineWidth(1.5 * fullScale);
+            gc.strokeOval(x + 1.5 * fullScale, y + 1.5 * fullScale, coinSize, coinSize);
+            String symbol = coin.getBadgeSymbol();
+            if (!symbol.isEmpty()) {
+                gc.setFill(Color.WHITE);
+                gc.setFont(new Font("Arial", Math.max(9.0, cellSize * 0.55)));
+                gc.fillText(symbol, x + cellSize * 0.30, y + cellSize * 0.68);
             }
         }
     }

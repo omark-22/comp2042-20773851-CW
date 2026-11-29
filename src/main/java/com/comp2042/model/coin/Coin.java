@@ -112,4 +112,14 @@ public class Coin {
     public String getImagePath() {
         return GameConstants.RES_BASE_PATH + "redcoin.png";
     }
+
+    /** @return hex color used when drawing procedural coins */
+    public String getDisplayColorHex() {
+        return "e74c3c";
+    }
+
+    /** @return single-character badge rendered inside procedural coins */
+    public String getBadgeSymbol() {
+        return "";
+    }
 }
