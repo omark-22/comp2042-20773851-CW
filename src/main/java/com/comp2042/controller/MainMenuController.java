@@ -8,6 +8,7 @@ import com.comp2042.model.GameMode;
 import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
 import com.comp2042.model.coin.Coin;
+import com.comp2042.service.HighScoreService;
 import com.comp2042.view.GameView;
 import com.comp2042.view.ViewManager;
 import javafx.fxml.FXML;
@@ -15,12 +16,13 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 /**
- * Controller for the main menu FXML scene, handling difficulty/mode selection
- * and launching gameplay sessions.
+ * Controller for the main menu FXML scene, handling difficulty/mode selection,
+ * high score display, and launching gameplay sessions.
  */
 public class MainMenuController {
 
@@ -32,11 +34,15 @@ public class MainMenuController {
     @FXML
     private ComboBox<GameMode> modeBox;
 
+    @FXML
+    private Label highScoreLabel;
+
     private Scene gameScene;
     private final ViewManager viewManager = Main.getViewManager();
+    private final HighScoreService highScoreService = new HighScoreService();
 
     /**
-     * Populates difficulty and game mode selectors after FXML injection.
+     * Populates difficulty/mode selectors and displays the persisted high score.
      */
     @FXML
     public void initialize() {
@@ -47,6 +53,16 @@ public class MainMenuController {
         if (modeBox != null) {
             modeBox.getItems().setAll(GameMode.values());
             modeBox.setValue(GameMode.CAMPAIGN);
+        }
+        refreshHighScore();
+    }
+
+    /**
+     * Reloads and updates the displayed high score label.
+     */
+    public void refreshHighScore() {
+        if (highScoreLabel != null) {
+            highScoreLabel.setText("High Score: " + highScoreService.loadHighScore());
         }
     }
 
@@ -77,8 +93,8 @@ public class MainMenuController {
         Snake snake = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
         Coin coin = new Coin(game.getWidth(), game.getHeight(), snake, obstacle);
 
-        GameView gameView = new GameView(game);
-        GameController controller = new GameController(snake, coin, game, gameView, obstacle, gameStage);
+        GameView gameView = new GameView(game, highScoreService);
+        GameController controller = new GameController(snake, coin, game, gameView, obstacle, gameStage, highScoreService);
 
         StackPane gamePane = new StackPane();
         gameScene = new Scene(gamePane, game.getWidth() * game.getMultiplier(), game.getHeight() * game.getMultiplier());
@@ -91,20 +107,20 @@ public class MainMenuController {
                 gameView.gameOverLabel,
                 gameView.gameWonLabel,
                 gameView.levelCompleteLabel,
+                gameView.pauseLabel,
+                gameView.powerUpLabel,
                 gameView.scoreLabel
         );
         gamePane.setPadding(new Insets(20));
         StackPane.setAlignment(gameView.gameOverLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(gameView.gameWonLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(gameView.levelCompleteLabel, Pos.CENTER);
+        StackPane.setAlignment(gameView.pauseLabel, Pos.CENTER);
+        StackPane.setAlignment(gameView.powerUpLabel, Pos.TOP_LEFT);
         StackPane.setAlignment(gameView.scoreLabel, Pos.BOTTOM_CENTER);
     }
 
-    /**
-     * Returns the application {@link ViewManager}.
-     *
-     * @return view manager instance
-     */
+    /** @return application {@link ViewManager} */
     public ViewManager getViewManager() {
         return viewManager;
     }
