@@ -17,6 +17,7 @@
         <Label layoutX="115.0" layoutY="185.0" style="-fx-font-size: 16;" text="Game Mode:" />
         <ComboBox fx:id="modeBox" layoutX="250.0" layoutY="181.0" prefHeight="32.0" prefWidth="185.0" />
         <Button fx:id="btn_start" layoutY="255.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Start" textFill="WHITE" AnchorPane.leftAnchor="217.5" />
-        <Label alignment="CENTER" layoutY="335.0" prefWidth="550.0" style="-fx-font-size: 12; -fx-text-fill: #555555;" text="Arrows/WASD: Move  |  P: Pause  |  R: Restart  |  M: Mute  |  ESC: Menu" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+        <Label fx:id="highScoreLabel" alignment="CENTER" layoutY="308.0" prefWidth="550.0" style="-fx-font-size: 15; -fx-text-fill: #2c3e50;" text="High Score: 0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+        <Label alignment="CENTER" layoutY="345.0" prefWidth="550.0" style="-fx-font-size: 12; -fx-text-fill: #555555;" text="Arrows/WASD: Move  |  P: Pause  |  R: Restart  |  M: Mute  |  ESC: Menu" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
     </children>
 </AnchorPane>

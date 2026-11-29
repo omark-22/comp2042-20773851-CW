@@ -10,6 +10,7 @@ import com.comp2042.model.Obstacle;
 import com.comp2042.model.Snake;
 import com.comp2042.model.coin.Coin;
 import com.comp2042.service.AudioService;
+import com.comp2042.service.HighScoreService;
 import com.comp2042.view.GameView;
 import com.comp2042.view.ViewManager;
 import javafx.animation.Animation;
@@ -25,7 +26,7 @@ import java.util.Deque;
 
 /**
  * Coordinates player keyboard input, game loop ticks, campaign level progression,
- * polymorphic coin effects, audio feedback, and view updates.
+ * pause/resume overlays, persistent high scores, polymorphic coin effects, and audio feedback.
  */
 public class GameController {
     private static final int MAX_INPUT_QUEUE = 2;
@@ -44,7 +45,35 @@ public class GameController {
     private final Timeline animation;
 
     /**
-     * Constructs a {@code GameController} and configures the game tick timeline and audio observer.
+     * Constructs a {@code GameController} with explicit {@link HighScoreService} persistence.
+     *
+     * @param snake            initial snake instance
+     * @param coin             initial coin instance
+     * @param game             game model
+     * @param gameView         game canvas view
+     * @param obstacle         obstacle manager
+     * @param stage            active game stage
+     * @param highScoreService high score persistence observer
+     */
+    public GameController(Snake snake, Coin coin, Game game, GameView gameView,
+                          Obstacle obstacle, Stage stage, HighScoreService highScoreService) {
+        this.snake = snake;
+        this.coin = coin;
+        this.gameView = gameView;
+        this.game = game;
+        this.stage = stage;
+        this.obstacle = obstacle;
+        this.game.addListener(audioService);
+        if (highScoreService != null) {
+            this.game.addListener(highScoreService);
+        }
+        this.animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> tick()));
+        animation.setCycleCount(Animation.INDEFINITE);
+        animation.setRate(game.getEffectiveSpeed());
+    }
+
+    /**
+     * Constructs a {@code GameController} using a default {@link HighScoreService}.
      *
      * @param snake    initial snake instance
      * @param coin     initial coin instance
@@ -54,16 +83,7 @@ public class GameController {
      * @param stage    active game stage
      */
     public GameController(Snake snake, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage) {
-        this.snake = snake;
-        this.coin = coin;
-        this.gameView = gameView;
-        this.game = game;
-        this.stage = stage;
-        this.obstacle = obstacle;
-        this.game.addListener(audioService);
-        this.animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> tick()));
-        animation.setCycleCount(Animation.INDEFINITE);
-        animation.setRate(game.getEffectiveSpeed());
+        this(snake, coin, game, gameView, obstacle, stage, new HighScoreService());
     }
 
     private void tick() {
@@ -136,6 +156,11 @@ public class GameController {
             return;
         }
 
+        if (game.getState() == GameState.PAUSED && code == KeyCode.SPACE) {
+            togglePause();
+            return;
+        }
+
         Direction requested = mapKeyToDirection(code);
         if (requested != null) {
             if (game.getState() == GameState.READY) {
@@ -181,8 +206,7 @@ public class GameController {
             animation.stop();
             ViewManager vm = Main.getViewManager();
             if (vm != null) {
-                vm.getPrimaryStage().show();
-                vm.getGameStage().close();
+                vm.returnToMainMenu();
             }
         }
     }
@@ -208,6 +232,7 @@ public class GameController {
             game.setState(GameState.PLAYING);
             animation.play();
         }
+        gameView.updateOverlays();
     }
 
     private Direction mapKeyToDirection(KeyCode code) {

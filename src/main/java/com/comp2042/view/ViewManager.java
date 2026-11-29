@@ -1,6 +1,7 @@
 package com.comp2042.view;
 
 import com.comp2042.constant.GameConstants;
+import com.comp2042.controller.MainMenuController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
@@ -17,6 +18,7 @@ public class ViewManager {
     private final Stage primaryStage = new Stage();
     private AnchorPane root;
     private Stage gameStage;
+    private MainMenuController mainMenuController;
     private final Image snakeLogo = ResourceLoader.loadImage(GameConstants.LOGO_ICON);
 
     /**
@@ -27,6 +29,7 @@ public class ViewManager {
             FXMLLoader loader = new FXMLLoader();
             loader.setLocation(ResourceLoader.getResourceUrl(GameConstants.MAIN_MENU_FXML));
             root = loader.load();
+            mainMenuController = loader.getController();
         } catch (IOException exception) {
             throw new IllegalStateException("Failed to load MainMenu FXML", exception);
         }
@@ -40,10 +43,19 @@ public class ViewManager {
     }
 
     /**
-     * Returns the primary menu stage.
-     *
-     * @return primary {@link Stage}
+     * Closes the gameplay stage and restores the main menu with refreshed high score data.
      */
+    public void returnToMainMenu() {
+        if (gameStage != null) {
+            gameStage.close();
+        }
+        if (mainMenuController != null) {
+            mainMenuController.refreshHighScore();
+        }
+        primaryStage.show();
+    }
+
+    /** @return primary menu {@link Stage} */
     public Stage getPrimaryStage() {
         return primaryStage;
     }
@@ -58,11 +70,7 @@ public class ViewManager {
         gameStage.setResizable(false);
     }
 
-    /**
-     * Returns the active gameplay stage.
-     *
-     * @return game {@link Stage}
-     */
+    /** @return active gameplay {@link Stage} */
     public Stage getGameStage() {
         return gameStage;
     }
