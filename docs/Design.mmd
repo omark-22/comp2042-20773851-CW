@@ -1,0 +1,172 @@
+classDiagram
+    direction TB
+
+    namespace com.comp2042 {
+        class Launcher
+        class Main
+    }
+
+    namespace com.comp2042.constant {
+        class GameConstants
+    }
+
+    namespace com.comp2042.event {
+        class GameEventListener {
+            <<interface>>
+            +onGameEvent(GameEventType, Game)
+        }
+        class GameEventType {
+            <<enumeration>>
+        }
+    }
+
+    namespace com.comp2042.model {
+        class Game
+        class Snake
+        class Obstacle
+        class Level
+        class Position {
+            <<record>>
+        }
+        class Direction {
+            <<enumeration>>
+        }
+        class Difficulty {
+            <<enumeration>>
+        }
+        class GameMode {
+            <<enumeration>>
+        }
+        class GameState {
+            <<enumeration>>
+        }
+    }
+
+    namespace com.comp2042.model.coin {
+        class Coin
+        class BlueCoin
+        class GoldCoin
+        class SilverCoin
+        class RainbowCoin
+        class GhostCoin
+        class FreezeCoin
+        class ShrinkCoin
+    }
+
+    namespace com.comp2042.strategy {
+        class PowerUpStrategy {
+            <<interface>>
+            +apply(PowerUpContext)
+        }
+        class PowerUpContext
+        class StandardCoinStrategy
+        class BorderPassStrategy
+        class SpeedBoostStrategy
+        class SpawnObstaclesStrategy
+        class GhostModeStrategy
+        class FreezeSpeedStrategy
+        class ShrinkSnakeStrategy
+    }
+
+    namespace com.comp2042.factory {
+        class CoinFactory
+        class LevelFactory
+    }
+
+    namespace com.comp2042.service {
+        class AudioService
+        class HighScoreService
+    }
+
+    namespace com.comp2042.controller {
+        class GameController
+        class MainMenuController
+    }
+
+    namespace com.comp2042.view {
+        class ViewManager
+        class GameView
+        class ResourceLoader
+    }
+
+    %% Entry point & Navigation
+    Launcher ..> Main : delegates
+    Main "1" *-- "1" ViewManager : manages
+    ViewManager "1" --> "0..1" MainMenuController : loads
+    ViewManager ..> ResourceLoader : uses
+
+    %% MVC Controllers & Views
+    MainMenuController --> "1" ViewManager : uses
+    MainMenuController --> "1" HighScoreService : reads
+    MainMenuController ..> Game : creates
+    MainMenuController ..> Snake : creates
+    MainMenuController ..> Coin : creates
+    MainMenuController ..> Obstacle : creates
+    MainMenuController ..> GameView : creates
+    MainMenuController ..> GameController : creates
+
+    GameController --> "1" Game : updates
+    GameController --> "1" GameView : renders via
+    GameController --> "1" Snake : controls
+    GameController --> "1" Coin : tracks
+    GameController --> "1" Obstacle : manages
+    GameController "1" *-- "1" CoinFactory : spawns with
+    GameController "1" *-- "1" AudioService : owns
+    GameController ..> ViewManager : returns to menu
+
+    GameView --> "1" Game : observes state
+    GameView --> "0..1" HighScoreService : reads best
+    GameView ..> ResourceLoader : loads sprites
+
+    %% Observer Pattern
+    Game "1" o-- "0..*" GameEventListener : notifies
+    Game ..> GameEventType : publishes
+    GameEventListener <|.. AudioService : implements
+    GameEventListener <|.. HighScoreService : implements
+
+    %% Domain Model Composition & Associations
+    Game "1" --> "1" Difficulty : configured by
+    Game "1" --> "1" GameMode : plays in
+    Game "1" --> "1" GameState : current state
+    Game "1" *-- "1" Level : active level
+    Game ..> LevelFactory : loads levels from
+
+    Snake "1" *-- "1..*" Position : head and body
+    Snake --> "1" Direction : faces
+    Snake --> "0..1" Obstacle : checks collision
+    Obstacle "1" *-- "0..*" Position : wall cells
+    Level "1" *-- "0..*" Position : preset walls
+    LevelFactory ..> Level : creates
+
+    %% Coin Hierarchy & Factory
+    Coin "1" *-- "1" Position : located at
+    Coin "1" --> "1" PowerUpStrategy : delegates to
+    Coin <|-- BlueCoin
+    Coin <|-- GoldCoin
+    Coin <|-- SilverCoin
+    Coin <|-- RainbowCoin
+    Coin <|-- GhostCoin
+    Coin <|-- FreezeCoin
+    Coin <|-- ShrinkCoin
+    CoinFactory ..> Coin : creates
+
+    %% Strategy Pattern
+    PowerUpStrategy <|.. StandardCoinStrategy
+    PowerUpStrategy <|.. BorderPassStrategy
+    PowerUpStrategy <|.. SpeedBoostStrategy
+    PowerUpStrategy <|.. SpawnObstaclesStrategy
+    PowerUpStrategy <|.. GhostModeStrategy
+    PowerUpStrategy <|.. FreezeSpeedStrategy
+    PowerUpStrategy <|.. ShrinkSnakeStrategy
+    PowerUpStrategy ..> PowerUpContext : reads/mutates
+    PowerUpContext --> "1" Game
+    PowerUpContext --> "1" Snake
+    PowerUpContext --> "1" Obstacle
+    PowerUpContext --> "1" Coin
+
+    %% Design Pattern Notes
+    note for PowerUpStrategy "Strategy Pattern: polymorphic coin effects (OCP)"
+    note for GameEventListener "Observer Pattern: decoupled audio and high-score updates"
+    note for CoinFactory "Factory Pattern: centralizes coin creation"
+    note for LevelFactory "Factory Pattern: creates 3 campaign levels"
+    note for GameController "MVC Pattern: separates model, view, and input loop"
