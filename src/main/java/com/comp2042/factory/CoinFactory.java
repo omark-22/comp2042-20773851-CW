@@ -15,7 +15,7 @@ import com.comp2042.model.coin.SilverCoin;
 import java.util.Random;
 
 /**
- * Factory responsible for instantiating standard and power-up coins
+ * Factory (Factory pattern) responsible for instantiating standard and power-up coins
  * based on game settings and deterministic/random roll selection.
  */
 public class CoinFactory {

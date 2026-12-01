@@ -22,6 +22,12 @@ public class ViewManager {
     private final Image snakeLogo = ResourceLoader.loadImage(GameConstants.LOGO_ICON);
 
     /**
+     * Constructs a {@code ViewManager} with its primary stage and preloaded window icon.
+     */
+    public ViewManager() {
+    }
+
+    /**
      * Loads the MainMenu FXML view and displays the primary application stage.
      */
     public void initializeMainMenu() {
@@ -55,7 +61,11 @@ public class ViewManager {
         primaryStage.show();
     }
 
-    /** @return primary menu {@link Stage} */
+    /**
+     * Returns the primary menu stage.
+     *
+     * @return primary menu {@link Stage}
+     */
     public Stage getPrimaryStage() {
         return primaryStage;
     }
@@ -70,7 +80,11 @@ public class ViewManager {
         gameStage.setResizable(false);
     }
 
-    /** @return active gameplay {@link Stage} */
+    /**
+     * Returns the active gameplay stage.
+     *
+     * @return active gameplay {@link Stage}
+     */
     public Stage getGameStage() {
         return gameStage;
     }

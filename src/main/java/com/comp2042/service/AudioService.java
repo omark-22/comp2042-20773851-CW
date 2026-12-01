@@ -8,7 +8,8 @@ import com.comp2042.view.ResourceLoader;
 import javafx.scene.media.AudioClip;
 
 /**
- * Service responsible for playing sound effects in response to {@link GameEventListener} events.
+ * Service responsible for playing sound effects in response to {@link GameEventListener} events
+ * (Observer pattern).
  */
 public class AudioService implements GameEventListener {
     private AudioClip coinClip;
@@ -44,7 +45,11 @@ public class AudioService implements GameEventListener {
         return muted;
     }
 
-    /** @return {@code true} if sound effects are muted */
+    /**
+     * Returns whether sound effects are currently muted.
+     *
+     * @return {@code true} if sound effects are muted
+     */
     public boolean isMuted() {
         return muted;
     }

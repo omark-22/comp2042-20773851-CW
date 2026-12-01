@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Factory creating structured playable {@link Level} configurations for Campaign mode.
+ * Factory (Factory pattern) creating structured playable {@link Level} configurations for Campaign mode.
  */
 public final class LevelFactory {
 

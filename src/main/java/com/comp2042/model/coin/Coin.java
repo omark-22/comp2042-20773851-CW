@@ -12,7 +12,7 @@ import java.util.Random;
 
 /**
  * Base domain class representing a collectible coin on the game grid.
- * Delegates special pickup behaviors to a {@link PowerUpStrategy}.
+ * Delegates special pickup behaviors to a {@link PowerUpStrategy} (Strategy pattern).
  */
 public class Coin {
     private final Position pos;
@@ -63,6 +63,15 @@ public class Coin {
         this.strategy = strategy != null ? strategy : new StandardCoinStrategy();
     }
 
+    /**
+     * Searches for a random unoccupied grid cell avoiding the snake and obstacles.
+     *
+     * @param width    grid width in cells
+     * @param height   grid height in cells
+     * @param snake    snake to avoid
+     * @param obstacle obstacles to avoid
+     * @return candidate free {@link Position}
+     */
     private static Position findFreePosition(int width, int height, Snake snake, Obstacle obstacle) {
         Random rnd = new Random();
         Position candidate;
@@ -98,27 +107,47 @@ public class Coin {
         return strategy;
     }
 
-    /** @return coin grid {@link Position} */
+    /**
+     * Returns the coin's grid position.
+     *
+     * @return coin grid {@link Position}
+     */
     public Position getPos() {
         return pos;
     }
 
-    /** @return base point value */
+    /**
+     * Returns the base point value awarded by this coin.
+     *
+     * @return base point value
+     */
     public int getPoints() {
         return 5;
     }
 
-    /** @return classpath resource path, or {@code null} for procedural coins */
+    /**
+     * Returns the classpath image resource path for this coin, or {@code null} if drawn procedurally.
+     *
+     * @return classpath resource path, or {@code null} for procedural coins
+     */
     public String getImagePath() {
         return GameConstants.RES_BASE_PATH + "redcoin.png";
     }
 
-    /** @return hex color used when drawing procedural coins */
+    /**
+     * Returns the hex color string used when rendering procedural coins.
+     *
+     * @return hex color used when drawing procedural coins
+     */
     public String getDisplayColorHex() {
         return "e74c3c";
     }
 
-    /** @return single-character badge rendered inside procedural coins */
+    /**
+     * Returns the single-character badge rendered inside procedural coins.
+     *
+     * @return single-character badge rendered inside procedural coins
+     */
     public String getBadgeSymbol() {
         return "";
     }

@@ -39,7 +39,11 @@ public class RainbowCoin extends Coin {
         return 5;
     }
 
-    /** @return speed bonus increment */
+    /**
+     * Returns the speed bonus increment applied when this coin is collected.
+     *
+     * @return speed bonus increment
+     */
     public double getSpeedBonus() {
         return SPEED_BONUS;
     }

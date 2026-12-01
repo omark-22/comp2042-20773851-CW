@@ -91,6 +91,21 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- Generates Javadoc HTML into ./Javadoc/ in the project root -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.6.3</version>
+                <configuration>
+                    <reportOutputDirectory>${project.basedir}</reportOutputDirectory>
+                    <destDir>Javadoc</destDir>
+                    <source>${maven.compiler.release}</source>
+                    <doclint>all</doclint>
+                    <failOnError>true</failOnError>
+                    <failOnWarnings>true</failOnWarnings>
+                    <quiet>true</quiet>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>

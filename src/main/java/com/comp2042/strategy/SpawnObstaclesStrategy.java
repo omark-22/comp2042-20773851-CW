@@ -5,10 +5,16 @@ import com.comp2042.model.Game;
 import java.util.Random;
 
 /**
- * Strategy that spawns additional obstacles on the grid and adjusts the win threshold.
+ * Strategy (Strategy pattern) that spawns additional obstacles on the grid and adjusts the win threshold.
  */
 public class SpawnObstaclesStrategy implements PowerUpStrategy {
     private final Random random = new Random();
+
+    /**
+     * Constructs a {@code SpawnObstaclesStrategy}.
+     */
+    public SpawnObstaclesStrategy() {
+    }
 
     @Override
     public void apply(PowerUpContext context) {

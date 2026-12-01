@@ -21,7 +21,7 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 /**
- * Controller for the main menu FXML scene, handling difficulty/mode selection,
+ * MVC Controller for the main menu FXML scene, handling difficulty/mode selection,
  * high score display, and launching gameplay sessions.
  */
 public class MainMenuController {
@@ -40,6 +40,12 @@ public class MainMenuController {
     private Scene gameScene;
     private final ViewManager viewManager = Main.getViewManager();
     private final HighScoreService highScoreService = new HighScoreService();
+
+    /**
+     * Constructs a {@code MainMenuController} for JavaFX FXML injection.
+     */
+    public MainMenuController() {
+    }
 
     /**
      * Populates difficulty/mode selectors and displays the persisted high score.
@@ -86,6 +92,13 @@ public class MainMenuController {
         gameStage.show();
     }
 
+    /**
+     * Assembles the MVC game model, view, and controller and binds the gameplay scene to the stage.
+     *
+     * @param gameStage  target stage for gameplay
+     * @param difficulty selected difficulty tier
+     * @param mode       selected gameplay mode
+     */
     private void launchSnake(Stage gameStage, Difficulty difficulty, GameMode mode) {
         Game game = new Game(GameConstants.DEFAULT_GRID_WIDTH, GameConstants.DEFAULT_GRID_HEIGHT, POWER_UP, difficulty, mode);
         Obstacle obstacle = new Obstacle(game.getWidth(), game.getHeight());
@@ -120,7 +133,11 @@ public class MainMenuController {
         StackPane.setAlignment(gameView.scoreLabel, Pos.BOTTOM_CENTER);
     }
 
-    /** @return application {@link ViewManager} */
+    /**
+     * Returns the shared application view manager.
+     *
+     * @return application {@link ViewManager}
+     */
     public ViewManager getViewManager() {
         return viewManager;
     }

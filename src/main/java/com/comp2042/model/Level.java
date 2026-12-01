@@ -42,42 +42,74 @@ public class Level {
         this.presetObstacles = List.copyOf(presetObstacles);
     }
 
-    /** @return 1-based level index */
+    /**
+     * Returns the 1-based level index.
+     *
+     * @return 1-based level index
+     */
     public int getLevelNumber() {
         return levelNumber;
     }
 
-    /** @return level title */
+    /**
+     * Returns the level title.
+     *
+     * @return level title
+     */
     public String getName() {
         return name;
     }
 
-    /** @return score required to clear this level */
+    /**
+     * Returns the cumulative score required to clear this level.
+     *
+     * @return score required to clear this level
+     */
     public int getTargetScore() {
         return targetScore;
     }
 
-    /** @return speed multiplier for this level */
+    /**
+     * Returns the speed multiplier for this level.
+     *
+     * @return speed multiplier for this level
+     */
     public double getSpeedMultiplier() {
         return speedMultiplier;
     }
 
-    /** @return {@code true} if level enforces solid walls */
+    /**
+     * Returns whether this level enforces solid walls.
+     *
+     * @return {@code true} if level enforces solid walls
+     */
     public boolean isForceSolidBorders() {
         return forceSolidBorders;
     }
 
-    /** @return hex color for the board background */
+    /**
+     * Returns the hex color for the board background.
+     *
+     * @return hex color for the board background
+     */
     public String getBoardColorHex() {
         return boardColorHex;
     }
 
-    /** @return hex color for obstacle blocks */
+    /**
+     * Returns the hex color for obstacle blocks.
+     *
+     * @return hex color for obstacle blocks
+     */
     public String getObstacleColorHex() {
         return obstacleColorHex;
     }
 
-    /** @return unmodifiable list of fixed obstacle coordinates */
+    /**
+     * Returns an unmodifiable list of fixed obstacle coordinates.
+     *
+     * @return unmodifiable list of fixed obstacle coordinates
+     */
     public List<Position> getPresetObstacles() {
         return Collections.unmodifiableList(presetObstacles);
     }

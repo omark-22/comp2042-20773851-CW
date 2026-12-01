@@ -30,22 +30,38 @@ public class PowerUpContext {
         this.coin = coin;
     }
 
-    /** @return active game model */
+    /**
+     * Returns the active game model.
+     *
+     * @return active game model
+     */
     public Game getGame() {
         return game;
     }
 
-    /** @return active snake */
+    /**
+     * Returns the active snake.
+     *
+     * @return active snake
+     */
     public Snake getSnake() {
         return snake;
     }
 
-    /** @return obstacle manager */
+    /**
+     * Returns the obstacle manager.
+     *
+     * @return obstacle manager
+     */
     public Obstacle getObstacle() {
         return obstacle;
     }
 
-    /** @return collected coin */
+    /**
+     * Returns the collected coin.
+     *
+     * @return collected coin
+     */
     public Coin getCoin() {
         return coin;
     }

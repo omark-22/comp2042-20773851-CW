@@ -21,17 +21,29 @@ public enum Difficulty {
         this.defaultNoBorder = defaultNoBorder;
     }
 
-    /** @return human-readable difficulty name */
+    /**
+     * Returns the human-readable difficulty name.
+     *
+     * @return human-readable difficulty name
+     */
     public String getDisplayName() {
         return displayName;
     }
 
-    /** @return base frames per second for this difficulty */
+    /**
+     * Returns the base frames per second for this difficulty.
+     *
+     * @return base frames per second for this difficulty
+     */
     public double getBaseSpeed() {
         return baseSpeed;
     }
 
-    /** @return {@code true} if borders wrap by default */
+    /**
+     * Returns whether borders wrap by default on this difficulty.
+     *
+     * @return {@code true} if borders wrap by default
+     */
     public boolean isDefaultNoBorder() {
         return defaultNoBorder;
     }

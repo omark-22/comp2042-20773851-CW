@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * Core game state model encapsulating board dimensions, difficulty, campaign level progression,
- * speed modifiers, scoring, active power-up timers, observer notifications, and win conditions.
+ * speed modifiers, scoring, active power-up timers, observer notifications (Observer pattern), and win conditions.
  */
 public class Game {
     private final int width;
@@ -171,7 +171,11 @@ public class Game {
         }
     }
 
-    /** @return current {@link GameState} */
+    /**
+     * Returns the current game lifecycle state.
+     *
+     * @return current {@link GameState}
+     */
     public GameState getState() {
         return state;
     }
@@ -248,12 +252,20 @@ public class Game {
         this.maxScore = Math.max(1, this.maxScore - Math.max(0, obstacleCount - 1));
     }
 
-    /** @return board width in cells */
+    /**
+     * Returns the board width in grid cells.
+     *
+     * @return board width in cells
+     */
     public int getWidth() {
         return width;
     }
 
-    /** @return board height in cells */
+    /**
+     * Returns the board height in grid cells.
+     *
+     * @return board height in cells
+     */
     public int getHeight() {
         return height;
     }
@@ -264,7 +276,11 @@ public class Game {
         scorePoints = 0;
     }
 
-    /** @return cell pixel multiplier */
+    /**
+     * Returns the pixel size multiplier per grid cell.
+     *
+     * @return cell pixel multiplier
+     */
     public double getMultiplier() {
         return multiplier;
     }
@@ -278,17 +294,29 @@ public class Game {
         scorePoints += points;
     }
 
-    /** @return current point score */
+    /**
+     * Returns the player's current point score.
+     *
+     * @return current point score
+     */
     public int getScorePoints() {
         return scorePoints;
     }
 
-    /** @return {@code true} if power-ups are enabled */
+    /**
+     * Returns whether power-up coins are enabled for this session.
+     *
+     * @return {@code true} if power-ups are enabled
+     */
     public boolean isPowerUp() {
         return powerUp;
     }
 
-    /** @return base speed before modifiers */
+    /**
+     * Returns the base speed in frames per second before modifiers.
+     *
+     * @return base speed before modifiers
+     */
     public double getSpeed() {
         return baseSpeed;
     }
@@ -331,32 +359,56 @@ public class Game {
         this.powerUpRemainingSeconds = duration;
     }
 
-    /** @return active power-up display label */
+    /**
+     * Returns the display label of the active power-up.
+     *
+     * @return active power-up display label
+     */
     public String getActivePowerUpName() {
         return activePowerUpName;
     }
 
-    /** @return remaining seconds on active timed power-up */
+    /**
+     * Returns the remaining duration in seconds for the active timed power-up.
+     *
+     * @return remaining seconds on active timed power-up
+     */
     public double getPowerUpRemainingSeconds() {
         return powerUpRemainingSeconds;
     }
 
-    /** @return {@code true} if borders wrap around */
+    /**
+     * Returns whether board borders wrap around.
+     *
+     * @return {@code true} if borders wrap around
+     */
     public boolean isNoBorder() {
         return noBorder;
     }
 
-    /** @return active {@link Level} */
+    /**
+     * Returns the currently active campaign level.
+     *
+     * @return active {@link Level}
+     */
     public Level getCurrentLevel() {
         return currentLevel;
     }
 
-    /** @return selected {@link Difficulty} */
+    /**
+     * Returns the selected difficulty tier.
+     *
+     * @return selected {@link Difficulty}
+     */
     public Difficulty getDifficulty() {
         return difficulty;
     }
 
-    /** @return selected {@link GameMode} */
+    /**
+     * Returns the selected gameplay mode.
+     *
+     * @return selected {@link GameMode}
+     */
     public GameMode getMode() {
         return mode;
     }

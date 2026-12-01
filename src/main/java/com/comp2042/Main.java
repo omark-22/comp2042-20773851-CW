@@ -11,6 +11,12 @@ public class Main extends Application {
 
     private static ViewManager viewManager;
 
+    /**
+     * Constructs the JavaFX {@code Main} application instance.
+     */
+    public Main() {
+    }
+
     @Override
     public void start(Stage primaryStage) {
         viewManager = new ViewManager();

@@ -15,7 +15,11 @@ public enum GameMode {
         this.displayName = displayName;
     }
 
-    /** @return human-readable mode title */
+    /**
+     * Returns the human-readable mode title.
+     *
+     * @return human-readable mode title
+     */
     public String getDisplayName() {
         return displayName;
     }

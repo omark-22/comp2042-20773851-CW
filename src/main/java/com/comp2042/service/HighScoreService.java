@@ -12,7 +12,7 @@ import java.nio.file.Paths;
 
 /**
  * Persists and retrieves the player's all-time high score using a local data file.
- * Observes {@link GameEventListener} events to automatically save new records.
+ * Implements {@link GameEventListener} (Observer pattern) to automatically save new records.
  */
 public class HighScoreService implements GameEventListener {
 
@@ -68,6 +68,11 @@ public class HighScoreService implements GameEventListener {
         return false;
     }
 
+    /**
+     * Writes the given high score to the backing storage file, creating parent directories if needed.
+     *
+     * @param score score value to persist
+     */
     private void saveHighScore(int score) {
         if (storagePath == null) {
             return;
@@ -83,7 +88,11 @@ public class HighScoreService implements GameEventListener {
         }
     }
 
-    /** @return current best high score */
+    /**
+     * Returns the current best high score in memory.
+     *
+     * @return current best high score
+     */
     public int getHighScore() {
         return highScore;
     }

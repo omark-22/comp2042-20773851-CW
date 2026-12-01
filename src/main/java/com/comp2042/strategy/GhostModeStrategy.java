@@ -3,10 +3,16 @@ package com.comp2042.strategy;
 import com.comp2042.constant.GameConstants;
 
 /**
- * Strategy enabling Ghost Mode so the snake can phase safely through walls,
+ * Strategy (Strategy pattern) enabling Ghost Mode so the snake can phase safely through walls,
  * obstacles, and its own body for a limited duration.
  */
 public class GhostModeStrategy implements PowerUpStrategy {
+
+    /**
+     * Constructs a {@code GhostModeStrategy}.
+     */
+    public GhostModeStrategy() {
+    }
 
     @Override
     public void apply(PowerUpContext context) {

@@ -1,9 +1,15 @@
 package com.comp2042.strategy;
 
 /**
- * Strategy allowing the snake to wrap cleanly across board borders.
+ * Strategy (Strategy pattern) allowing the snake to wrap cleanly across board borders.
  */
 public class BorderPassStrategy implements PowerUpStrategy {
+
+    /**
+     * Constructs a {@code BorderPassStrategy}.
+     */
+    public BorderPassStrategy() {
+    }
 
     @Override
     public void apply(PowerUpContext context) {

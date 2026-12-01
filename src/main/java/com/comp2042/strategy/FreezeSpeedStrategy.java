@@ -3,10 +3,16 @@ package com.comp2042.strategy;
 import com.comp2042.constant.GameConstants;
 
 /**
- * Strategy temporarily slowing down the game tick rate for precision maneuvering.
+ * Strategy (Strategy pattern) temporarily slowing down the game tick rate for precision maneuvering.
  */
 public class FreezeSpeedStrategy implements PowerUpStrategy {
     private static final double SLOW_FACTOR = 0.55;
+
+    /**
+     * Constructs a {@code FreezeSpeedStrategy}.
+     */
+    public FreezeSpeedStrategy() {
+    }
 
     @Override
     public void apply(PowerUpContext context) {

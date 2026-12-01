@@ -25,7 +25,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * Coordinates player keyboard input, game loop ticks, campaign level progression,
+ * MVC Controller coordinating player keyboard input, game loop ticks, campaign level progression,
  * pause/resume overlays, persistent high scores, polymorphic coin effects, and audio feedback.
  */
 public class GameController {

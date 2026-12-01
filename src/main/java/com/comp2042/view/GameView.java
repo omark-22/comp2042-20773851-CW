@@ -27,19 +27,27 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Handles JavaFX Canvas rendering, sprite rotation, procedural power-up coins,
+ * MVC View handling JavaFX Canvas rendering, sprite rotation, procedural power-up coins,
  * level themes, pause/power-up HUD overlays, and fullscreen scaling.
  */
 public class GameView {
 
+    /** Primary canvas on which the game board, snake, coins, and obstacles are drawn. */
     public Canvas gridCanvas;
+    /** 2D graphics context associated with {@link #gridCanvas}. */
     public GraphicsContext gc;
 
+    /** Overlay label displayed when the snake dies. */
     public Label gameOverLabel;
+    /** Overlay label displayed when the player wins the game. */
     public Label gameWonLabel;
+    /** Banner label displayed between campaign levels. */
     public Label levelCompleteLabel;
+    /** Overlay label displayed while gameplay is paused. */
     public Label pauseLabel;
+    /** HUD badge showing the currently active power-up and remaining time. */
     public Label powerUpLabel;
+    /** HUD label displaying score, high score, and current level progress. */
     public Label scoreLabel;
     private boolean gameOverVis = false;
     private boolean gameWonVis = false;
