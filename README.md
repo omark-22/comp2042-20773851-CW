@@ -80,7 +80,8 @@ Repository URL: `<PASTE YOUR REPO LINK HERE>`
   - `ShrinkCoin` (`S`, 10 pts): Trims up to 3 tail segments while preserving `MIN_SNAKE_LENGTH = 2`.
 - **Pause Overlay, Power-Up HUD & Persistent High Score:**
   - `P` / `SPACE` pauses/resumes with an on-screen overlay; `R` / `TAB` restarts; `M` mutes audio; `ESC` returns to the main menu; `+` / `-` toggles fullscreen scaling.
-  - Live HUD displays score, level progress, active power-up countdown, and persistent all-time high score (`HighScoreService` saved to `~/.comp2042_snake_highscore.dat`).
+  - Modern dark-themed `BorderPane` / `HBox` / `VBox` layout (`game-modern.css`) with a fixed-size centred board and top/side HUD panels displaying score, best score, level badge, active power-up countdown, and controls.
+  - Persistent all-time high score (`HighScoreService` saved to `~/.comp2042_snake_highscore.dat`).
 
 ---
 
@@ -142,8 +143,8 @@ Repository URL: `<PASTE YOUR REPO LINK HERE>`
 | `Obstacle` | `com.comp2042.Obstacle` -> `com.comp2042.model.Obstacle` | Fixed out-of-bounds random generation bug, added occupancy checks against snake/coin, added `addObstacle(Position)` and `reset()` for level presets, and replaced `Point` with `Position`. |
 | `Coin`, `BlueCoin`, `GoldCoin`, `RainbowCoin`, `SilverCoin` | `com.comp2042.*` -> `com.comp2042.model.coin.*` | Decoupled from `Point`/AWT, added safe free-cell spawning, attached `PowerUpStrategy` delegation, and added procedural rendering metadata (`getDisplayColorHex`, `getBadgeSymbol`). |
 | `GameController` | `com.comp2042.GameController` -> `com.comp2042.controller.GameController` | Fixed `DOWN` direction validation bug; added `ArrayDeque` input queue, `GameState` pause/level transitions, `CoinFactory` spawning, `AudioService`/`HighScoreService` listener wiring, and keyboard shortcuts (`WASD`, `P`, `M`, `R`, `ESC`). |
-| `MainMenuController` | `com.comp2042.MainMenuController` -> `com.comp2042.controller.MainMenuController` | Connected `Difficulty` and `GameMode` `ComboBox`es and `highScoreLabel` from `MainMenu.fxml`, and wired `GameView`/`GameController` assembly on Start. |
-| `GameView` | `com.comp2042.GameView` -> `com.comp2042.view.GameView` | Decoupled from AWT; fixed fullscreen aspect-ratio scaling; added level theme colors, Ghost Mode translucency, procedural coin rendering, pause/level-complete overlays, and power-up/high-score HUD. |
+| `MainMenuController` | `com.comp2042.MainMenuController` -> `com.comp2042.controller.MainMenuController` | Connected `Difficulty` and `GameMode` `ComboBox`es and `highScoreLabel` from `MainMenu.fxml`, and wired `BorderPane`/`HBox`/`VBox` modern GUI layout (`game-modern.css`) with `GameView`/`GameController` assembly on Start. |
+| `GameView` | `com.comp2042.GameView` -> `com.comp2042.view.GameView` | Decoupled from AWT; fixed fullscreen aspect-ratio scaling; kept fixed-size centred board; added `bestScoreLabel` and `levelLabel` HUD bindings, level theme colors, Ghost Mode translucency, procedural coin rendering, and pause/power-up overlays. |
 | `ViewManager` | `com.comp2042.ViewManager` -> `com.comp2042.view.ViewManager` | Updated to load `MainMenu.fxml` via `ResourceLoader` and added `returnToMainMenu()` to refresh high scores when returning from a game. |
 
 ---

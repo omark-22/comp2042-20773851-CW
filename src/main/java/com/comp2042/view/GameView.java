@@ -41,6 +41,10 @@ public class GameView {
     public Label pauseLabel;
     public Label powerUpLabel;
     public Label scoreLabel;
+    /** HUD label displaying the persisted all-time best score. */
+    public Label bestScoreLabel;
+    /** HUD badge displaying the current level or mode. */
+    public Label levelLabel;
     private boolean gameOverVis = false;
     private boolean gameWonVis = false;
 
@@ -90,9 +94,11 @@ public class GameView {
      * @param obstacle initial obstacles
      */
     public void makeScene(Scene scene, Snake snake, Coin coin, Obstacle obstacle) {
-        gridCanvas = new Canvas(scene.getWidth(), scene.getHeight());
-        initX = scene.getWidth();
-        initY = scene.getHeight();
+        double boardWidth = game.getWidth() * game.getMultiplier();
+        double boardHeight = game.getHeight() * game.getMultiplier();
+        gridCanvas = new Canvas(boardWidth, boardHeight);
+        initX = boardWidth;
+        initY = boardHeight;
         gc = gridCanvas.getGraphicsContext2D();
         drawGrid(coin, snake, obstacle, gc);
 
@@ -116,15 +122,21 @@ public class GameView {
         pauseLabel.setStyle("-fx-font-size: 16; -fx-font-weight: bold; -fx-background-color: rgba(30,30,30,0.85); -fx-padding: 14; -fx-text-fill: #ffffff;");
         pauseLabel.setVisible(false);
 
-        powerUpLabel = new Label("");
-        powerUpLabel.setStyle("-fx-font-size: 12; -fx-font-weight: bold; -fx-background-color: rgba(44,62,80,0.8); -fx-padding: 4 8 4 8; -fx-text-fill: #ffffff;");
-        powerUpLabel.setVisible(false);
+        powerUpLabel = new Label("None");
+        powerUpLabel.getStyleClass().add("powerup-badge");
+        powerUpLabel.setVisible(true);
 
-        scoreLabel = new Label(formatHudText());
+        scoreLabel = new Label(String.valueOf(game.getScorePoints()));
         scoreLabel.setId("scoreLabel");
-        scoreLabel.getStylesheets().add(css);
-        scoreLabel.setFont(new Font("Arial", 15));
+        scoreLabel.getStyleClass().add("stat-value");
         scoreLabel.setVisible(true);
+
+        int best = Math.max(game.getScorePoints(), highScoreService != null ? highScoreService.getHighScore() : 0);
+        bestScoreLabel = new Label(String.valueOf(best));
+        bestScoreLabel.getStyleClass().add("stat-subvalue");
+
+        levelLabel = new Label(formatLevelText());
+        levelLabel.getStyleClass().add("level-badge");
     }
 
     /**
@@ -365,10 +377,10 @@ public class GameView {
                         ? String.format("%s (%.1fs)", effect, remaining)
                         : effect;
                 powerUpLabel.setText(text);
-                powerUpLabel.setVisible(true);
             } else {
-                powerUpLabel.setVisible(false);
+                powerUpLabel.setText("None");
             }
+            powerUpLabel.setVisible(true);
         }
     }
 
@@ -376,17 +388,23 @@ public class GameView {
      * Refreshes the score, best score, and level HUD label.
      */
     public void updateScoreLabel() {
-        scoreLabel.setText(formatHudText());
+        scoreLabel.setText(String.valueOf(game.getScorePoints()));
+        if (bestScoreLabel != null) {
+            int best = Math.max(game.getScorePoints(), highScoreService != null ? highScoreService.getHighScore() : 0);
+            bestScoreLabel.setText(String.valueOf(best));
+        }
+        if (levelLabel != null) {
+            levelLabel.setText(formatLevelText());
+        }
         updateOverlays();
     }
 
-    private String formatHudText() {
-        int best = Math.max(game.getScorePoints(), highScoreService != null ? highScoreService.getHighScore() : 0);
+    private String formatLevelText() {
         if (game.getMode() == GameMode.CAMPAIGN) {
             Level lvl = game.getCurrentLevel();
-            return String.format("Score: %d/%d  |  Best: %d  |  L%d: %s",
-                    game.getScorePoints(), lvl.getTargetScore(), best, lvl.getLevelNumber(), lvl.getName());
+            return String.format("L%d: %s (%d/%d)",
+                    lvl.getLevelNumber(), lvl.getName(), game.getScorePoints(), lvl.getTargetScore());
         }
-        return String.format("Score: %d  |  Best: %d", game.getScorePoints(), best);
+        return "Classic Endless";
     }
 }
