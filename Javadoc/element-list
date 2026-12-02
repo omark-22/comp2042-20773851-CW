@@ -1,0 +1,10 @@
+com.comp2042
+com.comp2042.constant
+com.comp2042.controller
+com.comp2042.event
+com.comp2042.factory
+com.comp2042.model
+com.comp2042.model.coin
+com.comp2042.service
+com.comp2042.strategy
+com.comp2042.view
