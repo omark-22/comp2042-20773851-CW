@@ -1,0 +1,80 @@
+.game-root {
+    -fx-background-color: #0f172a;
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+}
+
+.top-bar {
+    -fx-background-color: #1e293b;
+    -fx-background-radius: 12;
+    -fx-padding: 10 18 10 18;
+    -fx-border-color: #334155;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+}
+
+.title-text {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+.level-badge {
+    -fx-background-color: #2563eb;
+    -fx-background-radius: 8;
+    -fx-padding: 4 12 4 12;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+}
+
+.board-frame {
+    -fx-background-color: #1e293b;
+    -fx-background-radius: 14;
+    -fx-padding: 12;
+    -fx-border-color: #334155;
+    -fx-border-radius: 14;
+    -fx-border-width: 1.5;
+}
+
+.side-panel {
+    -fx-background-color: #1e293b;
+    -fx-background-radius: 12;
+    -fx-padding: 16;
+    -fx-border-color: #334155;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-pref-width: 230;
+}
+
+.panel-heading {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #94a3b8;
+}
+
+.stat-value {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #38bdf8;
+}
+
+.stat-subvalue {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+}
+
+.powerup-badge {
+    -fx-background-color: #7c3aed;
+    -fx-background-radius: 8;
+    -fx-padding: 6 10 6 10;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+}
+
+.controls-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: #cbd5e1;
+    -fx-line-spacing: 3;
+}

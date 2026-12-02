@@ -10,6 +10,7 @@ import com.comp2042.model.Snake;
 import com.comp2042.model.coin.Coin;
 import com.comp2042.service.HighScoreService;
 import com.comp2042.view.GameView;
+import com.comp2042.view.ResourceLoader;
 import com.comp2042.view.ViewManager;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -17,7 +18,12 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 /**
@@ -96,28 +102,69 @@ public class MainMenuController {
         GameView gameView = new GameView(game, highScoreService);
         GameController controller = new GameController(snake, coin, game, gameView, obstacle, gameStage, highScoreService);
 
-        StackPane gamePane = new StackPane();
-        gameScene = new Scene(gamePane, game.getWidth() * game.getMultiplier(), game.getHeight() * game.getMultiplier());
+        BorderPane rootPane = new BorderPane();
+        rootPane.getStyleClass().add("game-root");
+        rootPane.setPadding(new Insets(16));
 
+        double boardWidth = game.getWidth() * game.getMultiplier();
+        double boardHeight = game.getHeight() * game.getMultiplier();
+        gameScene = new Scene(rootPane, boardWidth + 320, Math.max(540, boardHeight + 130));
+        gameScene.getStylesheets().add(ResourceLoader.getResourceExternalForm(GameConstants.VIEWS_BASE_PATH + "game-modern.css"));
         gameScene.setOnKeyPressed(controller::handle);
 
         gameView.makeScene(gameScene, snake, coin, obstacle);
-        gamePane.getChildren().addAll(
+
+        // Top bar: Title + Level badge
+        Label titleLabel = new Label("SNAKE");
+        titleLabel.getStyleClass().add("title-text");
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox topBar = new HBox(12, titleLabel, spacer, gameView.levelLabel);
+        topBar.getStyleClass().add("top-bar");
+        topBar.setAlignment(Pos.CENTER_LEFT);
+        BorderPane.setMargin(topBar, new Insets(0, 0, 14, 0));
+        rootPane.setTop(topBar);
+
+        // Center: Fixed-size board framed and centred
+        StackPane boardFrame = new StackPane(
                 gameView.gridCanvas,
                 gameView.gameOverLabel,
                 gameView.gameWonLabel,
                 gameView.levelCompleteLabel,
-                gameView.pauseLabel,
-                gameView.powerUpLabel,
-                gameView.scoreLabel
+                gameView.pauseLabel
         );
-        gamePane.setPadding(new Insets(20));
+        boardFrame.getStyleClass().add("board-frame");
+        boardFrame.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         StackPane.setAlignment(gameView.gameOverLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(gameView.gameWonLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(gameView.levelCompleteLabel, Pos.CENTER);
         StackPane.setAlignment(gameView.pauseLabel, Pos.CENTER);
-        StackPane.setAlignment(gameView.powerUpLabel, Pos.TOP_LEFT);
-        StackPane.setAlignment(gameView.scoreLabel, Pos.BOTTOM_CENTER);
+
+        StackPane centerWrapper = new StackPane(boardFrame);
+        centerWrapper.setAlignment(Pos.CENTER);
+        rootPane.setCenter(centerWrapper);
+
+        // Right side panel: Score, Best Score, Active Power-Up, Controls
+        Label scoreHeading = new Label("SCORE");
+        scoreHeading.getStyleClass().add("panel-heading");
+        Label bestHeading = new Label("BEST SCORE");
+        bestHeading.getStyleClass().add("panel-heading");
+        Label powerUpHeading = new Label("ACTIVE POWER-UP");
+        powerUpHeading.getStyleClass().add("panel-heading");
+        Label controlsHeading = new Label("CONTROLS");
+        controlsHeading.getStyleClass().add("panel-heading");
+        Label controlsBody = new Label("Arrows / WASD : Move\nP / Space : Pause\nR / Tab : Restart\nM : Mute Audio\n+ / - : Fullscreen\nESC : Main Menu");
+        controlsBody.getStyleClass().add("controls-text");
+
+        VBox sidePanel = new VBox(8,
+                scoreHeading, gameView.scoreLabel,
+                bestHeading, gameView.bestScoreLabel,
+                powerUpHeading, gameView.powerUpLabel,
+                controlsHeading, controlsBody
+        );
+        sidePanel.getStyleClass().add("side-panel");
+        BorderPane.setMargin(sidePanel, new Insets(0, 0, 0, 16));
+        rootPane.setRight(sidePanel);
     }
 
     /** @return application {@link ViewManager} */
