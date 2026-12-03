@@ -10,6 +10,7 @@ import com.comp2042.model.Position;
 import com.comp2042.model.Snake;
 import com.comp2042.model.coin.Coin;
 import com.comp2042.service.HighScoreService;
+import com.comp2042.view.effects.VisualEffectsManager;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
@@ -64,7 +65,12 @@ public class GameView {
     private final ImageView imageTurn;
     private final ImageView imageTail;
     private final Map<String, Image> coinImageCache = new HashMap<>();
+    private final VisualEffectsManager effects = new VisualEffectsManager();
     private Snake lastSnake;
+    private Coin lastCoin;
+    private Obstacle lastObstacle;
+    private int lastScorePoints = 0;
+    private String lastPowerUpName = "";
 
     /**
      * Constructs a {@code GameView} bound to the given {@link Game} model and {@link HighScoreService}.
@@ -205,6 +211,8 @@ public class GameView {
      */
     public void drawGrid(Coin coin, Snake snake, Obstacle obstacle, GraphicsContext gc) {
         this.lastSnake = snake;
+        this.lastCoin = coin;
+        this.lastObstacle = obstacle;
         double cellSize = game.getMultiplier() * fullScale;
         double w = gridCanvas.getWidth();
         double h = gridCanvas.getHeight();
@@ -268,6 +276,7 @@ public class GameView {
                 gc.strokeRoundRect(ox, oy, s, s, arc, arc);
             }
         }
+        effects.render(gc, w, h);
     }
 
     private void drawCoin(Coin coin, double cellSize) {
@@ -457,7 +466,18 @@ public class GameView {
     public void gameOver(Snake snake) {
         if (snake.isDead() && !gameOverVis) {
             gameOverVis = true;
+            gameOverLabel.setText(String.format("GAME OVER\nScore: %d  |  Best: %d\nPress R to Restart  |  ESC: Menu",
+                    game.getScorePoints(),
+                    Math.max(game.getScorePoints(), highScoreService != null ? highScoreService.getHighScore() : 0)));
             gameOverLabel.setVisible(true);
+            effects.triggerFlash(Color.web("#ef4444"), 0.45);
+            effects.triggerShake(gridCanvas, 6.0, 0.30);
+            effects.playOverlaySlideIn(gameOverLabel);
+            effects.ensureRunning(() -> {
+                if (lastSnake != null) {
+                    drawGrid(lastCoin, lastSnake, lastObstacle, gc);
+                }
+            });
         } else if (!snake.isDead() && gameOverVis) {
             gameOverLabel.setVisible(false);
             gameOverVis = false;
@@ -517,7 +537,35 @@ public class GameView {
      * Refreshes the score, best score, and level HUD label.
      */
     public void updateScoreLabel() {
-        scoreLabel.setText(String.valueOf(game.getScorePoints()));
+        int currentScore = game.getScorePoints();
+        if (currentScore > lastScorePoints) {
+            int delta = currentScore - lastScorePoints;
+            if (lastCoin != null) {
+                double cellSize = game.getMultiplier() * fullScale;
+                double cx = (lastCoin.getPos().x() + 0.5) * cellSize;
+                double cy = (lastCoin.getPos().y() + 0.5) * cellSize;
+                effects.spawnCoinBurst(cx, cy, delta, resolveCoinColor(lastCoin));
+                effects.ensureRunning(() -> {
+                    if (lastSnake != null) {
+                        drawGrid(lastCoin, lastSnake, lastObstacle, gc);
+                    }
+                });
+            }
+            effects.playScorePop(scoreLabel);
+        }
+        lastScorePoints = currentScore;
+
+        String currentPowerUp = game.getActivePowerUpName() != null ? game.getActivePowerUpName() : "";
+        if (!currentPowerUp.equals(lastPowerUpName)) {
+            if ("SHRINK TAIL".equals(currentPowerUp)) {
+                effects.triggerFlash(Color.web("#22c55e"), 0.28);
+            } else if ("OBSTACLE HAZARD".equals(currentPowerUp)) {
+                effects.triggerFlash(Color.web("#94a3b8"), 0.30);
+            }
+            lastPowerUpName = currentPowerUp;
+        }
+
+        scoreLabel.setText(String.valueOf(currentScore));
         if (bestScoreLabel != null) {
             int best = Math.max(game.getScorePoints(), highScoreService != null ? highScoreService.getHighScore() : 0);
             bestScoreLabel.setText(String.valueOf(best));
