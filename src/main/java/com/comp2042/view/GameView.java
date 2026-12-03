@@ -10,6 +10,7 @@ import com.comp2042.model.Position;
 import com.comp2042.model.Snake;
 import com.comp2042.model.coin.Coin;
 import com.comp2042.service.HighScoreService;
+import com.comp2042.view.effects.VisualEffectsManager;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
@@ -45,6 +46,10 @@ public class GameView {
     public Label bestScoreLabel;
     /** HUD badge displaying the current level or mode. */
     public Label levelLabel;
+    /** HUD label displaying the snake's current length. */
+    public Label snakeLengthLabel;
+    /** Progress bar showing remaining duration for timed power-ups. */
+    public javafx.scene.control.ProgressBar powerUpProgressBar;
     private boolean gameOverVis = false;
     private boolean gameWonVis = false;
 
@@ -60,6 +65,12 @@ public class GameView {
     private final ImageView imageTurn;
     private final ImageView imageTail;
     private final Map<String, Image> coinImageCache = new HashMap<>();
+    private final VisualEffectsManager effects = new VisualEffectsManager();
+    private Snake lastSnake;
+    private Coin lastCoin;
+    private Obstacle lastObstacle;
+    private int lastScorePoints = 0;
+    private String lastPowerUpName = "";
 
     /**
      * Constructs a {@code GameView} bound to the given {@link Game} model and {@link HighScoreService}.
@@ -104,27 +115,32 @@ public class GameView {
 
         String css = ResourceLoader.getResourceExternalForm(GameConstants.STYLESHEET);
 
-        gameOverLabel = new Label("GAME OVER  (R to Restart)");
+        gameOverLabel = new Label("GAME OVER\nPress R to Restart  |  ESC: Menu");
         gameOverLabel.setId("gameOverLabel");
-        gameOverLabel.getStylesheets().add(css);
+        gameOverLabel.getStyleClass().addAll("overlay-card", "overlay-danger");
         gameOverLabel.setVisible(false);
 
-        gameWonLabel = new Label("YOU WON!  (R to Play Again)");
+        gameWonLabel = new Label("YOU WON!\nPress R to Play Again  |  ESC: Menu");
         gameWonLabel.setId("gameWonLabel");
-        gameWonLabel.getStylesheets().add(css);
+        gameWonLabel.getStyleClass().addAll("overlay-card", "overlay-success");
         gameWonLabel.setVisible(false);
 
         levelCompleteLabel = new Label("LEVEL COMPLETE!\nPress SPACE for Next Level");
-        levelCompleteLabel.setStyle("-fx-font-size: 18; -fx-font-weight: bold; -fx-background-color: rgba(255,255,255,0.9); -fx-padding: 12; -fx-text-fill: #2c3e50;");
+        levelCompleteLabel.getStyleClass().addAll("overlay-card", "overlay-success");
         levelCompleteLabel.setVisible(false);
 
         pauseLabel = new Label("PAUSED\nPress P or SPACE to Resume\nR: Restart  |  ESC: Menu");
-        pauseLabel.setStyle("-fx-font-size: 16; -fx-font-weight: bold; -fx-background-color: rgba(30,30,30,0.85); -fx-padding: 14; -fx-text-fill: #ffffff;");
+        pauseLabel.getStyleClass().add("overlay-card");
         pauseLabel.setVisible(false);
 
         powerUpLabel = new Label("None");
-        powerUpLabel.getStyleClass().add("powerup-badge");
+        powerUpLabel.getStyleClass().add("powerup-chip");
         powerUpLabel.setVisible(true);
+
+        powerUpProgressBar = new javafx.scene.control.ProgressBar(0.0);
+        powerUpProgressBar.getStyleClass().add("powerup-bar");
+        powerUpProgressBar.setMaxWidth(Double.MAX_VALUE);
+        powerUpProgressBar.setVisible(false);
 
         scoreLabel = new Label(String.valueOf(game.getScorePoints()));
         scoreLabel.setId("scoreLabel");
@@ -134,6 +150,9 @@ public class GameView {
         int best = Math.max(game.getScorePoints(), highScoreService != null ? highScoreService.getHighScore() : 0);
         bestScoreLabel = new Label(String.valueOf(best));
         bestScoreLabel.getStyleClass().add("stat-subvalue");
+
+        snakeLengthLabel = new Label(String.valueOf(snake.getLength()));
+        snakeLengthLabel.getStyleClass().add("stat-subvalue");
 
         levelLabel = new Label(formatLevelText());
         levelLabel.getStyleClass().add("level-badge");
@@ -191,10 +210,31 @@ public class GameView {
      * @param gc       graphics context
      */
     public void drawGrid(Coin coin, Snake snake, Obstacle obstacle, GraphicsContext gc) {
+        this.lastSnake = snake;
+        this.lastCoin = coin;
+        this.lastObstacle = obstacle;
         double cellSize = game.getMultiplier() * fullScale;
-        Level level = game.getCurrentLevel();
-        gc.setFill(Color.web(level.getBoardColorHex()));
-        gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
+        double w = gridCanvas.getWidth();
+        double h = gridCanvas.getHeight();
+
+        // Checkerboard dark board
+        Color evenCell = Color.web("#0f172a");
+        Color oddCell = Color.web("#131c31");
+        for (int gx = 0; gx < game.getWidth(); gx++) {
+            for (int gy = 0; gy < game.getHeight(); gy++) {
+                gc.setFill(((gx + gy) & 1) == 0 ? evenCell : oddCell);
+                gc.fillRect(gx * cellSize, gy * cellSize, cellSize, cellSize);
+            }
+        }
+
+        // Freeze power-up blue board tint
+        if ("SLOW MOTION".equals(game.getActivePowerUpName())) {
+            gc.save();
+            gc.setGlobalAlpha(0.16);
+            gc.setFill(Color.web("#06b6d4"));
+            gc.fillRect(0, 0, w, h);
+            gc.restore();
+        }
 
         if (coin != null) {
             drawCoin(coin, cellSize);
@@ -202,46 +242,102 @@ public class GameView {
 
         gc.save();
         if (snake.isGhostMode()) {
-            gc.setGlobalAlpha(0.55);
+            gc.setGlobalAlpha(0.45);
         }
         List<Position> body = snake.getBody();
+        int total = Math.max(1, body.size());
         for (int i = 0; i < body.size(); i++) {
-            drawBodySegment(snake, body, i, cellSize);
+            double t = (double) i / total;
+            Color segColor = Color.web("#047857").interpolate(Color.web("#10b981"), t);
+            Position p = body.get(i);
+            double pad = cellSize * 0.10;
+            double arc = cellSize * 0.42;
+            gc.setFill(segColor);
+            gc.fillRoundRect(p.x() * cellSize + pad, p.y() * cellSize + pad,
+                    cellSize - 2 * pad, cellSize - 2 * pad, arc, arc);
         }
 
         drawHead(snake, cellSize);
         gc.restore();
 
         if (obstacle != null) {
-            gc.setFill(Color.web(level.getObstacleColorHex()));
+            Color obsFill = Color.web("#475569");
+            Color obsStroke = Color.web("#94a3b8");
+            double pad = cellSize * 0.08;
+            double arc = cellSize * 0.28;
             for (Position point : obstacle.getObstacles()) {
-                gc.fillRect(point.x() * cellSize, point.y() * cellSize, cellSize, cellSize);
+                double ox = point.x() * cellSize + pad;
+                double oy = point.y() * cellSize + pad;
+                double s = cellSize - 2 * pad;
+                gc.setFill(obsFill);
+                gc.fillRoundRect(ox, oy, s, s, arc, arc);
+                gc.setStroke(obsStroke);
+                gc.setLineWidth(1.0 * fullScale);
+                gc.strokeRoundRect(ox, oy, s, s, arc, arc);
             }
         }
+        effects.render(gc, w, h);
     }
 
     private void drawCoin(Coin coin, double cellSize) {
-        String imagePath = coin.getImagePath();
-        double x = coin.getPos().x() * cellSize;
-        double y = coin.getPos().y() * cellSize;
-        double coinSize = Math.max(1.0, cellSize - 3.0 * fullScale);
+        double cx = (coin.getPos().x() + 0.5) * cellSize;
+        double cy = (coin.getPos().y() + 0.5) * cellSize;
+        double pulse = 1.0 + 0.08 * Math.sin(System.nanoTime() / 160_000_000.0);
+        double r = (cellSize * 0.36) * pulse;
 
-        if (imagePath != null) {
-            Image coinImg = getCachedImage(imagePath);
-            gc.drawImage(coinImg, x, y, coinSize, coinSize);
+        Color baseColor = resolveCoinColor(coin);
+
+        // Soft outer glow
+        gc.save();
+        gc.setGlobalAlpha(0.28);
+        gc.setFill(baseColor);
+        gc.fillOval(cx - r * 1.45, cy - r * 1.45, r * 2.9, r * 2.9);
+        gc.restore();
+
+        // Distinct shape per coin type
+        gc.setFill(baseColor);
+        if (coin instanceof com.comp2042.model.coin.GoldCoin || coin instanceof com.comp2042.model.coin.RainbowCoin) {
+            // Diamond shape
+            double[] xs = {cx, cx + r, cx, cx - r};
+            double[] ys = {cy - r, cy, cy + r, cy};
+            gc.fillPolygon(xs, ys, 4);
+        } else if (coin instanceof com.comp2042.model.coin.SilverCoin) {
+            // Rounded square hazard coin
+            gc.fillRoundRect(cx - r * 0.85, cy - r * 0.85, r * 1.7, r * 1.7, r * 0.4, r * 0.4);
         } else {
-            gc.setFill(Color.web(coin.getDisplayColorHex()));
-            gc.fillOval(x + 1.5 * fullScale, y + 1.5 * fullScale, coinSize, coinSize);
-            gc.setStroke(Color.WHITE);
-            gc.setLineWidth(1.5 * fullScale);
-            gc.strokeOval(x + 1.5 * fullScale, y + 1.5 * fullScale, coinSize, coinSize);
-            String symbol = coin.getBadgeSymbol();
-            if (!symbol.isEmpty()) {
-                gc.setFill(Color.WHITE);
-                gc.setFont(new Font("Arial", Math.max(9.0, cellSize * 0.55)));
-                gc.fillText(symbol, x + cellSize * 0.30, y + cellSize * 0.68);
-            }
+            gc.fillOval(cx - r, cy - r, r * 2, r * 2);
         }
+
+        gc.setStroke(Color.WHITE);
+        gc.setLineWidth(1.2 * fullScale);
+        if (!(coin instanceof com.comp2042.model.coin.GoldCoin || coin instanceof com.comp2042.model.coin.RainbowCoin
+                || coin instanceof com.comp2042.model.coin.SilverCoin)) {
+            gc.strokeOval(cx - r, cy - r, r * 2, r * 2);
+        }
+
+        String symbol = coin.getBadgeSymbol();
+        if (symbol != null && !symbol.isEmpty()) {
+            gc.setFill(Color.WHITE);
+            gc.setFont(new Font("Segoe UI", Math.max(9.0, cellSize * 0.50)));
+            gc.fillText(symbol, cx - cellSize * 0.16, cy + cellSize * 0.18);
+        }
+    }
+
+    private Color resolveCoinColor(Coin coin) {
+        if (coin instanceof com.comp2042.model.coin.RainbowCoin) {
+            double hue = (System.nanoTime() / 8_000_000.0) % 360.0;
+            return Color.hsb(hue, 0.85, 0.98);
+        }
+        if (coin instanceof com.comp2042.model.coin.GoldCoin) {
+            return Color.web("#fbbf24");
+        }
+        if (coin instanceof com.comp2042.model.coin.BlueCoin) {
+            return Color.web("#38bdf8");
+        }
+        if (coin instanceof com.comp2042.model.coin.SilverCoin) {
+            return Color.web("#cbd5e1");
+        }
+        return Color.web("#" + coin.getDisplayColorHex());
     }
 
     private Image getCachedImage(String path) {
@@ -249,9 +345,40 @@ public class GameView {
     }
 
     private void drawHead(Snake snake, double cellSize) {
-        Image rotatedImage = rotateSprite(imageHead, snake.getSnakeDir());
         Position head = snake.getHead();
-        gc.drawImage(rotatedImage, head.x() * cellSize, head.y() * cellSize, cellSize, cellSize);
+        double pad = cellSize * 0.06;
+        double hx = head.x() * cellSize + pad;
+        double hy = head.y() * cellSize + pad;
+        double size = cellSize - 2 * pad;
+        double arc = cellSize * 0.45;
+
+        gc.setFill(Color.web("#22d3ee"));
+        gc.fillRoundRect(hx, hy, size, size, arc, arc);
+
+        // Eyes facing current direction
+        double eyeR = Math.max(1.8, cellSize * 0.11);
+        double ex1, ey1, ex2, ey2;
+        switch (snake.getCurrentDirection()) {
+            case UP -> {
+                ex1 = hx + size * 0.25; ey1 = hy + size * 0.25;
+                ex2 = hx + size * 0.75; ey2 = hy + size * 0.25;
+            }
+            case DOWN -> {
+                ex1 = hx + size * 0.25; ey1 = hy + size * 0.75;
+                ex2 = hx + size * 0.75; ey2 = hy + size * 0.75;
+            }
+            case RIGHT -> {
+                ex1 = hx + size * 0.75; ey1 = hy + size * 0.25;
+                ex2 = hx + size * 0.75; ey2 = hy + size * 0.75;
+            }
+            default -> {
+                ex1 = hx + size * 0.25; ey1 = hy + size * 0.25;
+                ex2 = hx + size * 0.25; ey2 = hy + size * 0.75;
+            }
+        }
+        gc.setFill(Color.web("#0f172a"));
+        gc.fillOval(ex1 - eyeR, ey1 - eyeR, eyeR * 2, eyeR * 2);
+        gc.fillOval(ex2 - eyeR, ey2 - eyeR, eyeR * 2, eyeR * 2);
     }
 
     private void drawBodySegment(Snake snake, List<Position> body, int index, double cellSize) {
@@ -339,7 +466,18 @@ public class GameView {
     public void gameOver(Snake snake) {
         if (snake.isDead() && !gameOverVis) {
             gameOverVis = true;
+            gameOverLabel.setText(String.format("GAME OVER\nScore: %d  |  Best: %d\nPress R to Restart  |  ESC: Menu",
+                    game.getScorePoints(),
+                    Math.max(game.getScorePoints(), highScoreService != null ? highScoreService.getHighScore() : 0)));
             gameOverLabel.setVisible(true);
+            effects.triggerFlash(Color.web("#ef4444"), 0.45);
+            effects.triggerShake(gridCanvas, 6.0, 0.30);
+            effects.playOverlaySlideIn(gameOverLabel);
+            effects.ensureRunning(() -> {
+                if (lastSnake != null) {
+                    drawGrid(lastCoin, lastSnake, lastObstacle, gc);
+                }
+            });
         } else if (!snake.isDead() && gameOverVis) {
             gameOverLabel.setVisible(false);
             gameOverVis = false;
@@ -377,8 +515,19 @@ public class GameView {
                         ? String.format("%s (%.1fs)", effect, remaining)
                         : effect;
                 powerUpLabel.setText(text);
+                if (powerUpProgressBar != null) {
+                    if (remaining > 0.0) {
+                        powerUpProgressBar.setProgress(Math.min(1.0, remaining / GameConstants.POWERUP_DURATION_SECONDS));
+                        powerUpProgressBar.setVisible(true);
+                    } else {
+                        powerUpProgressBar.setVisible(false);
+                    }
+                }
             } else {
                 powerUpLabel.setText("None");
+                if (powerUpProgressBar != null) {
+                    powerUpProgressBar.setVisible(false);
+                }
             }
             powerUpLabel.setVisible(true);
         }
@@ -388,13 +537,44 @@ public class GameView {
      * Refreshes the score, best score, and level HUD label.
      */
     public void updateScoreLabel() {
-        scoreLabel.setText(String.valueOf(game.getScorePoints()));
+        int currentScore = game.getScorePoints();
+        if (currentScore > lastScorePoints) {
+            int delta = currentScore - lastScorePoints;
+            if (lastCoin != null) {
+                double cellSize = game.getMultiplier() * fullScale;
+                double cx = (lastCoin.getPos().x() + 0.5) * cellSize;
+                double cy = (lastCoin.getPos().y() + 0.5) * cellSize;
+                effects.spawnCoinBurst(cx, cy, delta, resolveCoinColor(lastCoin));
+                effects.ensureRunning(() -> {
+                    if (lastSnake != null) {
+                        drawGrid(lastCoin, lastSnake, lastObstacle, gc);
+                    }
+                });
+            }
+            effects.playScorePop(scoreLabel);
+        }
+        lastScorePoints = currentScore;
+
+        String currentPowerUp = game.getActivePowerUpName() != null ? game.getActivePowerUpName() : "";
+        if (!currentPowerUp.equals(lastPowerUpName)) {
+            if ("SHRINK TAIL".equals(currentPowerUp)) {
+                effects.triggerFlash(Color.web("#22c55e"), 0.28);
+            } else if ("OBSTACLE HAZARD".equals(currentPowerUp)) {
+                effects.triggerFlash(Color.web("#94a3b8"), 0.30);
+            }
+            lastPowerUpName = currentPowerUp;
+        }
+
+        scoreLabel.setText(String.valueOf(currentScore));
         if (bestScoreLabel != null) {
             int best = Math.max(game.getScorePoints(), highScoreService != null ? highScoreService.getHighScore() : 0);
             bestScoreLabel.setText(String.valueOf(best));
         }
         if (levelLabel != null) {
             levelLabel.setText(formatLevelText());
+        }
+        if (snakeLengthLabel != null && lastSnake != null) {
+            snakeLengthLabel.setText(String.valueOf(lastSnake.getLength()));
         }
         updateOverlays();
     }
