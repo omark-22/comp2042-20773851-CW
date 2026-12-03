@@ -5,19 +5,21 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane id="backgroundPane" maxHeight="420.0" maxWidth="550.0" minHeight="420.0" minWidth="550.0" prefHeight="420.0" prefWidth="550.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.comp2042.controller.MainMenuController">
+<AnchorPane id="backgroundPane" maxHeight="440.0" maxWidth="560.0" minHeight="440.0" minWidth="560.0" prefHeight="440.0" prefWidth="560.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.comp2042.controller.MainMenuController">
     <stylesheets>
         <URL value="@styling.css" />
     </stylesheets>
     <children>
-        <Label id="title" alignment="CENTER" contentDisplay="CENTER" layoutY="45.0" prefHeight="45.0" prefWidth="550.0" text="Snake Game" textAlignment="CENTER" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
-        <Label layoutX="115.0" layoutY="130.0" style="-fx-font-size: 16;" text="Difficulty:" />
-        <ComboBox fx:id="difficultyBox" layoutX="250.0" layoutY="126.0" prefHeight="32.0" prefWidth="185.0" />
-        <Label layoutX="115.0" layoutY="185.0" style="-fx-font-size: 16;" text="Game Mode:" />
-        <ComboBox fx:id="modeBox" layoutX="250.0" layoutY="181.0" prefHeight="32.0" prefWidth="185.0" />
-        <Button fx:id="btn_start" layoutY="255.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Start" textFill="WHITE" AnchorPane.leftAnchor="217.5" />
-        <Label fx:id="highScoreLabel" alignment="CENTER" layoutY="308.0" prefWidth="550.0" style="-fx-font-size: 15; -fx-text-fill: #2c3e50;" text="High Score: 0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
-        <Label alignment="CENTER" layoutY="345.0" prefWidth="550.0" style="-fx-font-size: 12; -fx-text-fill: #555555;" text="Arrows/WASD: Move  |  P: Pause  |  R: Restart  |  M: Mute  |  ESC: Menu" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+        <Label id="title" fx:id="titleLabel" alignment="CENTER" contentDisplay="CENTER" layoutY="32.0" prefHeight="48.0" prefWidth="560.0" text="SNAKE" textAlignment="CENTER" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+        <VBox layoutX="95.0" layoutY="102.0" prefHeight="250.0" prefWidth="370.0" styleClass="menu-card" />
+        <Label layoutX="130.0" layoutY="128.0" styleClass="menu-label" text="Difficulty" />
+        <ComboBox fx:id="difficultyBox" layoutX="245.0" layoutY="122.0" prefHeight="34.0" prefWidth="185.0" />
+        <Label layoutX="130.0" layoutY="182.0" styleClass="menu-label" text="Game Mode" />
+        <ComboBox fx:id="modeBox" layoutX="245.0" layoutY="176.0" prefHeight="34.0" prefWidth="185.0" />
+        <Button fx:id="btn_start" layoutY="242.0" minHeight="42.0" minWidth="140.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="42.0" prefWidth="140.0" styleClass="startAndQuitBtn" text="Play" textFill="WHITE" AnchorPane.leftAnchor="210.0" />
+        <Label fx:id="highScoreLabel" alignment="CENTER" layoutY="304.0" prefWidth="560.0" styleClass="menu-highscore" text="High Score: 0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+        <Label alignment="CENTER" layoutY="384.0" prefWidth="560.0" styleClass="menu-hint" text="Arrows/WASD: Move  |  P: Pause  |  R: Restart  |  M: Mute  |  ESC: Menu" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
     </children>
 </AnchorPane>

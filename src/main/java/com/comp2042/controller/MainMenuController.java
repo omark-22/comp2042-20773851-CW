@@ -12,7 +12,10 @@ import com.comp2042.service.HighScoreService;
 import com.comp2042.view.GameView;
 import com.comp2042.view.ResourceLoader;
 import com.comp2042.view.ViewManager;
+import javafx.animation.FadeTransition;
+import javafx.animation.ScaleTransition;
 import javafx.fxml.FXML;
+import javafx.util.Duration;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -43,6 +46,12 @@ public class MainMenuController {
     @FXML
     private Label highScoreLabel;
 
+    @FXML
+    private Label titleLabel;
+
+    @FXML
+    private javafx.scene.control.Button btn_start;
+
     private Scene gameScene;
     private final ViewManager viewManager = Main.getViewManager();
     private final HighScoreService highScoreService = new HighScoreService();
@@ -61,6 +70,26 @@ public class MainMenuController {
             modeBox.setValue(GameMode.CAMPAIGN);
         }
         refreshHighScore();
+        if (titleLabel != null) {
+            ScaleTransition pulse = new ScaleTransition(Duration.seconds(1.8), titleLabel);
+            pulse.setFromX(1.0);
+            pulse.setFromY(1.0);
+            pulse.setToX(1.05);
+            pulse.setToY(1.05);
+            pulse.setAutoReverse(true);
+            pulse.setCycleCount(javafx.animation.Animation.INDEFINITE);
+            pulse.play();
+        }
+        if (btn_start != null) {
+            btn_start.setOnMouseEntered(e -> {
+                btn_start.setScaleX(1.05);
+                btn_start.setScaleY(1.05);
+            });
+            btn_start.setOnMouseExited(e -> {
+                btn_start.setScaleX(1.0);
+                btn_start.setScaleY(1.0);
+            });
+        }
     }
 
     /**
@@ -144,11 +173,13 @@ public class MainMenuController {
         centerWrapper.setAlignment(Pos.CENTER);
         rootPane.setCenter(centerWrapper);
 
-        // Right side panel: Score, Best Score, Active Power-Up, Controls
+        // Right side panel: Score, Best Score, Snake Length, Active Power-Up, Controls
         Label scoreHeading = new Label("SCORE");
         scoreHeading.getStyleClass().add("panel-heading");
         Label bestHeading = new Label("BEST SCORE");
         bestHeading.getStyleClass().add("panel-heading");
+        Label lengthHeading = new Label("SNAKE LENGTH");
+        lengthHeading.getStyleClass().add("panel-heading");
         Label powerUpHeading = new Label("ACTIVE POWER-UP");
         powerUpHeading.getStyleClass().add("panel-heading");
         Label controlsHeading = new Label("CONTROLS");
@@ -156,15 +187,21 @@ public class MainMenuController {
         Label controlsBody = new Label("Arrows / WASD : Move\nP / Space : Pause\nR / Tab : Restart\nM : Mute Audio\n+ / - : Fullscreen\nESC : Main Menu");
         controlsBody.getStyleClass().add("controls-text");
 
-        VBox sidePanel = new VBox(8,
+        VBox sidePanel = new VBox(7,
                 scoreHeading, gameView.scoreLabel,
                 bestHeading, gameView.bestScoreLabel,
-                powerUpHeading, gameView.powerUpLabel,
+                lengthHeading, gameView.snakeLengthLabel,
+                powerUpHeading, gameView.powerUpLabel, gameView.powerUpProgressBar,
                 controlsHeading, controlsBody
         );
         sidePanel.getStyleClass().add("side-panel");
         BorderPane.setMargin(sidePanel, new Insets(0, 0, 0, 16));
         rootPane.setRight(sidePanel);
+
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(250), rootPane);
+        fadeIn.setFromValue(0.0);
+        fadeIn.setToValue(1.0);
+        fadeIn.play();
     }
 
     /** @return application {@link ViewManager} */

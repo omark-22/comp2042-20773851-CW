@@ -1,66 +1,82 @@
-@font-face {
-    src: url("res/SFPixelateShaded-Bold.ttf");
-}
-@font-face {
-    src: url("res/SFPixelate.ttf");
-}
-
 .root {
-    -fx-background-color: White;
+    -fx-background-color: linear-gradient(to bottom right, #090d16, #111a2e 55%, #162238);
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
 }
 
-.button {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 18;
-    -fx-text-fill: #ffffff;
-    -fx-background-image: url("res/btn.png");
-    -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
-}
-
-.button:pressed {
-    -fx-background-image: url("res/btn_pressed.png");
-    -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
-}
-
-.startAndQuitBtn {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 18;
-    -fx-text-fill: #ffffff;
-    -fx-background-image: url("res/btn.png");
-    -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
-}
-
-.startAndQuitBtn:pressed {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 18;
-    -fx-text-fill: #000000;
-    -fx-background-image: url("res/btn_StartAndQuit_pressed.png");
-    -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
-}
-
-.label {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 35;
+#backgroundPane {
+    -fx-background-color: linear-gradient(to bottom right, #090d16, #111a2e 55%, #162238);
 }
 
 #title {
-    -fx-font-family: "SF Pixelate Shaded", bold;
-    -fx-font-size: 40;
+    -fx-font-size: 38px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f8fafc;
+    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.55), 18, 0.35, 0, 2);
 }
 
-#gameOverLabel {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 30;
+.menu-card {
+    -fx-background-color: rgba(30, 41, 59, 0.72);
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(148, 163, 184, 0.22);
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 24, 0.25, 0, 8);
 }
-#gameWonLabel {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 30;
+
+.menu-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #cbd5e1;
 }
-#scoreLabel {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 20;
+
+.combo-box {
+    -fx-background-color: rgba(15, 23, 42, 0.85);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(56, 189, 248, 0.45);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-font-size: 13px;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #f8fafc;
+    -fx-background-color: transparent;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #0f172a;
+    -fx-border-color: rgba(56, 189, 248, 0.45);
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: #1e293b;
+}
+
+.startAndQuitBtn {
+    -fx-background-color: linear-gradient(to right, #0ea5e9, #2563eb);
+    -fx-background-radius: 12;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(14, 165, 233, 0.45), 14, 0.3, 0, 4);
+}
+
+.startAndQuitBtn:hover {
+    -fx-background-color: linear-gradient(to right, #38bdf8, #3b82f6);
+}
+
+.startAndQuitBtn:pressed {
+    -fx-background-color: linear-gradient(to right, #0284c7, #1d4ed8);
+}
+
+.menu-highscore {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #38bdf8;
+}
+
+.menu-hint {
+    -fx-font-size: 12px;
+    -fx-text-fill: #94a3b8;
 }

@@ -45,6 +45,10 @@ public class GameView {
     public Label bestScoreLabel;
     /** HUD badge displaying the current level or mode. */
     public Label levelLabel;
+    /** HUD label displaying the snake's current length. */
+    public Label snakeLengthLabel;
+    /** Progress bar showing remaining duration for timed power-ups. */
+    public javafx.scene.control.ProgressBar powerUpProgressBar;
     private boolean gameOverVis = false;
     private boolean gameWonVis = false;
 
@@ -60,6 +64,7 @@ public class GameView {
     private final ImageView imageTurn;
     private final ImageView imageTail;
     private final Map<String, Image> coinImageCache = new HashMap<>();
+    private Snake lastSnake;
 
     /**
      * Constructs a {@code GameView} bound to the given {@link Game} model and {@link HighScoreService}.
@@ -104,27 +109,32 @@ public class GameView {
 
         String css = ResourceLoader.getResourceExternalForm(GameConstants.STYLESHEET);
 
-        gameOverLabel = new Label("GAME OVER  (R to Restart)");
+        gameOverLabel = new Label("GAME OVER\nPress R to Restart  |  ESC: Menu");
         gameOverLabel.setId("gameOverLabel");
-        gameOverLabel.getStylesheets().add(css);
+        gameOverLabel.getStyleClass().addAll("overlay-card", "overlay-danger");
         gameOverLabel.setVisible(false);
 
-        gameWonLabel = new Label("YOU WON!  (R to Play Again)");
+        gameWonLabel = new Label("YOU WON!\nPress R to Play Again  |  ESC: Menu");
         gameWonLabel.setId("gameWonLabel");
-        gameWonLabel.getStylesheets().add(css);
+        gameWonLabel.getStyleClass().addAll("overlay-card", "overlay-success");
         gameWonLabel.setVisible(false);
 
         levelCompleteLabel = new Label("LEVEL COMPLETE!\nPress SPACE for Next Level");
-        levelCompleteLabel.setStyle("-fx-font-size: 18; -fx-font-weight: bold; -fx-background-color: rgba(255,255,255,0.9); -fx-padding: 12; -fx-text-fill: #2c3e50;");
+        levelCompleteLabel.getStyleClass().addAll("overlay-card", "overlay-success");
         levelCompleteLabel.setVisible(false);
 
         pauseLabel = new Label("PAUSED\nPress P or SPACE to Resume\nR: Restart  |  ESC: Menu");
-        pauseLabel.setStyle("-fx-font-size: 16; -fx-font-weight: bold; -fx-background-color: rgba(30,30,30,0.85); -fx-padding: 14; -fx-text-fill: #ffffff;");
+        pauseLabel.getStyleClass().add("overlay-card");
         pauseLabel.setVisible(false);
 
         powerUpLabel = new Label("None");
-        powerUpLabel.getStyleClass().add("powerup-badge");
+        powerUpLabel.getStyleClass().add("powerup-chip");
         powerUpLabel.setVisible(true);
+
+        powerUpProgressBar = new javafx.scene.control.ProgressBar(0.0);
+        powerUpProgressBar.getStyleClass().add("powerup-bar");
+        powerUpProgressBar.setMaxWidth(Double.MAX_VALUE);
+        powerUpProgressBar.setVisible(false);
 
         scoreLabel = new Label(String.valueOf(game.getScorePoints()));
         scoreLabel.setId("scoreLabel");
@@ -134,6 +144,9 @@ public class GameView {
         int best = Math.max(game.getScorePoints(), highScoreService != null ? highScoreService.getHighScore() : 0);
         bestScoreLabel = new Label(String.valueOf(best));
         bestScoreLabel.getStyleClass().add("stat-subvalue");
+
+        snakeLengthLabel = new Label(String.valueOf(snake.getLength()));
+        snakeLengthLabel.getStyleClass().add("stat-subvalue");
 
         levelLabel = new Label(formatLevelText());
         levelLabel.getStyleClass().add("level-badge");
@@ -191,6 +204,7 @@ public class GameView {
      * @param gc       graphics context
      */
     public void drawGrid(Coin coin, Snake snake, Obstacle obstacle, GraphicsContext gc) {
+        this.lastSnake = snake;
         double cellSize = game.getMultiplier() * fullScale;
         Level level = game.getCurrentLevel();
         gc.setFill(Color.web(level.getBoardColorHex()));
@@ -377,8 +391,19 @@ public class GameView {
                         ? String.format("%s (%.1fs)", effect, remaining)
                         : effect;
                 powerUpLabel.setText(text);
+                if (powerUpProgressBar != null) {
+                    if (remaining > 0.0) {
+                        powerUpProgressBar.setProgress(Math.min(1.0, remaining / GameConstants.POWERUP_DURATION_SECONDS));
+                        powerUpProgressBar.setVisible(true);
+                    } else {
+                        powerUpProgressBar.setVisible(false);
+                    }
+                }
             } else {
                 powerUpLabel.setText("None");
+                if (powerUpProgressBar != null) {
+                    powerUpProgressBar.setVisible(false);
+                }
             }
             powerUpLabel.setVisible(true);
         }
@@ -395,6 +420,9 @@ public class GameView {
         }
         if (levelLabel != null) {
             levelLabel.setText(formatLevelText());
+        }
+        if (snakeLengthLabel != null && lastSnake != null) {
+            snakeLengthLabel.setText(String.valueOf(lastSnake.getLength()));
         }
         updateOverlays();
     }
