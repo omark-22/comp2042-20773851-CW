@@ -1,10 +1,7 @@
 # COMP2042 Software Maintenance Coursework — Snake (JavaFX)
 
 ## 1. GitHub
-Repository URL: `<PASTE YOUR REPO LINK HERE>`
-
-> **Note:** Replace `<PASTE YOUR REPO LINK HERE>` with your personal GitHub repository URL before submission.
-
+Repository URL: `(https://github.com/omark-22/comp2042-20773851-CW)`
 ---
 
 ## 2. Compilation Instructions
@@ -78,6 +75,10 @@ Repository URL: `<PASTE YOUR REPO LINK HERE>`
   - `GhostCoin` (`G`, 10 pts): 6s immunity to walls, obstacles, and self-collision with translucent snake rendering.
   - `FreezeCoin` (`F`, 10 pts): 6s slow-motion (`0.55x` speed factor) for tight maneuvering.
   - `ShrinkCoin` (`S`, 10 pts): Trims up to 3 tail segments while preserving `MIN_SNAKE_LENGTH = 2`.
+- **Visual Features:**
+  - Dark gradient theme with glassy rounded panels (`styling.css`, `game-modern.css`), animated menu title, and hover button scaling.
+  - Procedural Canvas rendering: checkerboard board, rounded gradient snake with directional eyes, glowing/pulsing coin shapes (with hue-cycling `RainbowCoin`), and styled rounded obstacle tiles.
+  - Power-up & gameplay cues: Ghost Mode translucency, Freeze blue board tint, Shrink/Obstacle flash, coin-pickup particle bursts with floating `+N` popups, score pop, death screen-shake/red flash, and slide-in Game Over overlay.
 - **Pause Overlay, Power-Up HUD & Persistent High Score:**
   - `P` / `SPACE` pauses/resumes with an on-screen overlay; `R` / `TAB` restarts; `M` mutes audio; `ESC` returns to the main menu; `+` / `-` toggles fullscreen scaling.
   - Modern dark-themed `BorderPane` / `HBox` / `VBox` layout (`game-modern.css`) with a fixed-size centred board and top/side HUD panels displaying score, best score, level badge, active power-up countdown, and controls.
@@ -130,6 +131,7 @@ Repository URL: `<PASTE YOUR REPO LINK HERE>`
 | `SpeedBoostStrategy` | Strategy increasing tick speed (`RainbowCoin`) | `src/main/java/com/comp2042/strategy/SpeedBoostStrategy.java` |
 | `StandardCoinStrategy` | Default no-side-effect strategy (`Coin`, `GoldCoin`) | `src/main/java/com/comp2042/strategy/StandardCoinStrategy.java` |
 | `ResourceLoader` | Classpath-safe loader for images, FXML, CSS, and audio | `src/main/java/com/comp2042/view/ResourceLoader.java` |
+| `VisualEffectsManager` | 60 FPS particle bursts, floating `+N` popups, board flash/shake, and UI transitions | `src/main/java/com/comp2042/view/effects/VisualEffectsManager.java` |
 
 ---
 
@@ -144,7 +146,7 @@ Repository URL: `<PASTE YOUR REPO LINK HERE>`
 | `Coin`, `BlueCoin`, `GoldCoin`, `RainbowCoin`, `SilverCoin` | `com.comp2042.*` -> `com.comp2042.model.coin.*` | Decoupled from `Point`/AWT, added safe free-cell spawning, attached `PowerUpStrategy` delegation, and added procedural rendering metadata (`getDisplayColorHex`, `getBadgeSymbol`). |
 | `GameController` | `com.comp2042.GameController` -> `com.comp2042.controller.GameController` | Fixed `DOWN` direction validation bug; added `ArrayDeque` input queue, `GameState` pause/level transitions, `CoinFactory` spawning, `AudioService`/`HighScoreService` listener wiring, and keyboard shortcuts (`WASD`, `P`, `M`, `R`, `ESC`). |
 | `MainMenuController` | `com.comp2042.MainMenuController` -> `com.comp2042.controller.MainMenuController` | Connected `Difficulty` and `GameMode` `ComboBox`es and `highScoreLabel` from `MainMenu.fxml`, and wired `BorderPane`/`HBox`/`VBox` modern GUI layout (`game-modern.css`) with `GameView`/`GameController` assembly on Start. |
-| `GameView` | `com.comp2042.GameView` -> `com.comp2042.view.GameView` | Decoupled from AWT; fixed fullscreen aspect-ratio scaling; kept fixed-size centred board; added `bestScoreLabel` and `levelLabel` HUD bindings, level theme colors, Ghost Mode translucency, procedural coin rendering, and pause/power-up overlays. |
+| `GameView` | `com.comp2042.GameView` -> `com.comp2042.view.GameView` | Decoupled from AWT; procedural Canvas snake/coin/board/obstacle rendering; added `bestScoreLabel`, `levelLabel`, `snakeLengthLabel`, `powerUpProgressBar`, and `VisualEffectsManager` particle/shake/flash cues. |
 | `ViewManager` | `com.comp2042.ViewManager` -> `com.comp2042.view.ViewManager` | Updated to load `MainMenu.fxml` via `ResourceLoader` and added `returnToMainMenu()` to refresh high scores when returning from a game. |
 
 ---

@@ -8,3 +8,4 @@ com.comp2042.model.coin
 com.comp2042.service
 com.comp2042.strategy
 com.comp2042.view
+com.comp2042.view.effects
