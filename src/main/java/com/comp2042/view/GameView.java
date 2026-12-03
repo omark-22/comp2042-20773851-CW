@@ -206,9 +206,27 @@ public class GameView {
     public void drawGrid(Coin coin, Snake snake, Obstacle obstacle, GraphicsContext gc) {
         this.lastSnake = snake;
         double cellSize = game.getMultiplier() * fullScale;
-        Level level = game.getCurrentLevel();
-        gc.setFill(Color.web(level.getBoardColorHex()));
-        gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
+        double w = gridCanvas.getWidth();
+        double h = gridCanvas.getHeight();
+
+        // Checkerboard dark board
+        Color evenCell = Color.web("#0f172a");
+        Color oddCell = Color.web("#131c31");
+        for (int gx = 0; gx < game.getWidth(); gx++) {
+            for (int gy = 0; gy < game.getHeight(); gy++) {
+                gc.setFill(((gx + gy) & 1) == 0 ? evenCell : oddCell);
+                gc.fillRect(gx * cellSize, gy * cellSize, cellSize, cellSize);
+            }
+        }
+
+        // Freeze power-up blue board tint
+        if ("SLOW MOTION".equals(game.getActivePowerUpName())) {
+            gc.save();
+            gc.setGlobalAlpha(0.16);
+            gc.setFill(Color.web("#06b6d4"));
+            gc.fillRect(0, 0, w, h);
+            gc.restore();
+        }
 
         if (coin != null) {
             drawCoin(coin, cellSize);
@@ -216,46 +234,101 @@ public class GameView {
 
         gc.save();
         if (snake.isGhostMode()) {
-            gc.setGlobalAlpha(0.55);
+            gc.setGlobalAlpha(0.45);
         }
         List<Position> body = snake.getBody();
+        int total = Math.max(1, body.size());
         for (int i = 0; i < body.size(); i++) {
-            drawBodySegment(snake, body, i, cellSize);
+            double t = (double) i / total;
+            Color segColor = Color.web("#047857").interpolate(Color.web("#10b981"), t);
+            Position p = body.get(i);
+            double pad = cellSize * 0.10;
+            double arc = cellSize * 0.42;
+            gc.setFill(segColor);
+            gc.fillRoundRect(p.x() * cellSize + pad, p.y() * cellSize + pad,
+                    cellSize - 2 * pad, cellSize - 2 * pad, arc, arc);
         }
 
         drawHead(snake, cellSize);
         gc.restore();
 
         if (obstacle != null) {
-            gc.setFill(Color.web(level.getObstacleColorHex()));
+            Color obsFill = Color.web("#475569");
+            Color obsStroke = Color.web("#94a3b8");
+            double pad = cellSize * 0.08;
+            double arc = cellSize * 0.28;
             for (Position point : obstacle.getObstacles()) {
-                gc.fillRect(point.x() * cellSize, point.y() * cellSize, cellSize, cellSize);
+                double ox = point.x() * cellSize + pad;
+                double oy = point.y() * cellSize + pad;
+                double s = cellSize - 2 * pad;
+                gc.setFill(obsFill);
+                gc.fillRoundRect(ox, oy, s, s, arc, arc);
+                gc.setStroke(obsStroke);
+                gc.setLineWidth(1.0 * fullScale);
+                gc.strokeRoundRect(ox, oy, s, s, arc, arc);
             }
         }
     }
 
     private void drawCoin(Coin coin, double cellSize) {
-        String imagePath = coin.getImagePath();
-        double x = coin.getPos().x() * cellSize;
-        double y = coin.getPos().y() * cellSize;
-        double coinSize = Math.max(1.0, cellSize - 3.0 * fullScale);
+        double cx = (coin.getPos().x() + 0.5) * cellSize;
+        double cy = (coin.getPos().y() + 0.5) * cellSize;
+        double pulse = 1.0 + 0.08 * Math.sin(System.nanoTime() / 160_000_000.0);
+        double r = (cellSize * 0.36) * pulse;
 
-        if (imagePath != null) {
-            Image coinImg = getCachedImage(imagePath);
-            gc.drawImage(coinImg, x, y, coinSize, coinSize);
+        Color baseColor = resolveCoinColor(coin);
+
+        // Soft outer glow
+        gc.save();
+        gc.setGlobalAlpha(0.28);
+        gc.setFill(baseColor);
+        gc.fillOval(cx - r * 1.45, cy - r * 1.45, r * 2.9, r * 2.9);
+        gc.restore();
+
+        // Distinct shape per coin type
+        gc.setFill(baseColor);
+        if (coin instanceof com.comp2042.model.coin.GoldCoin || coin instanceof com.comp2042.model.coin.RainbowCoin) {
+            // Diamond shape
+            double[] xs = {cx, cx + r, cx, cx - r};
+            double[] ys = {cy - r, cy, cy + r, cy};
+            gc.fillPolygon(xs, ys, 4);
+        } else if (coin instanceof com.comp2042.model.coin.SilverCoin) {
+            // Rounded square hazard coin
+            gc.fillRoundRect(cx - r * 0.85, cy - r * 0.85, r * 1.7, r * 1.7, r * 0.4, r * 0.4);
         } else {
-            gc.setFill(Color.web(coin.getDisplayColorHex()));
-            gc.fillOval(x + 1.5 * fullScale, y + 1.5 * fullScale, coinSize, coinSize);
-            gc.setStroke(Color.WHITE);
-            gc.setLineWidth(1.5 * fullScale);
-            gc.strokeOval(x + 1.5 * fullScale, y + 1.5 * fullScale, coinSize, coinSize);
-            String symbol = coin.getBadgeSymbol();
-            if (!symbol.isEmpty()) {
-                gc.setFill(Color.WHITE);
-                gc.setFont(new Font("Arial", Math.max(9.0, cellSize * 0.55)));
-                gc.fillText(symbol, x + cellSize * 0.30, y + cellSize * 0.68);
-            }
+            gc.fillOval(cx - r, cy - r, r * 2, r * 2);
         }
+
+        gc.setStroke(Color.WHITE);
+        gc.setLineWidth(1.2 * fullScale);
+        if (!(coin instanceof com.comp2042.model.coin.GoldCoin || coin instanceof com.comp2042.model.coin.RainbowCoin
+                || coin instanceof com.comp2042.model.coin.SilverCoin)) {
+            gc.strokeOval(cx - r, cy - r, r * 2, r * 2);
+        }
+
+        String symbol = coin.getBadgeSymbol();
+        if (symbol != null && !symbol.isEmpty()) {
+            gc.setFill(Color.WHITE);
+            gc.setFont(new Font("Segoe UI", Math.max(9.0, cellSize * 0.50)));
+            gc.fillText(symbol, cx - cellSize * 0.16, cy + cellSize * 0.18);
+        }
+    }
+
+    private Color resolveCoinColor(Coin coin) {
+        if (coin instanceof com.comp2042.model.coin.RainbowCoin) {
+            double hue = (System.nanoTime() / 8_000_000.0) % 360.0;
+            return Color.hsb(hue, 0.85, 0.98);
+        }
+        if (coin instanceof com.comp2042.model.coin.GoldCoin) {
+            return Color.web("#fbbf24");
+        }
+        if (coin instanceof com.comp2042.model.coin.BlueCoin) {
+            return Color.web("#38bdf8");
+        }
+        if (coin instanceof com.comp2042.model.coin.SilverCoin) {
+            return Color.web("#cbd5e1");
+        }
+        return Color.web("#" + coin.getDisplayColorHex());
     }
 
     private Image getCachedImage(String path) {
@@ -263,9 +336,40 @@ public class GameView {
     }
 
     private void drawHead(Snake snake, double cellSize) {
-        Image rotatedImage = rotateSprite(imageHead, snake.getSnakeDir());
         Position head = snake.getHead();
-        gc.drawImage(rotatedImage, head.x() * cellSize, head.y() * cellSize, cellSize, cellSize);
+        double pad = cellSize * 0.06;
+        double hx = head.x() * cellSize + pad;
+        double hy = head.y() * cellSize + pad;
+        double size = cellSize - 2 * pad;
+        double arc = cellSize * 0.45;
+
+        gc.setFill(Color.web("#22d3ee"));
+        gc.fillRoundRect(hx, hy, size, size, arc, arc);
+
+        // Eyes facing current direction
+        double eyeR = Math.max(1.8, cellSize * 0.11);
+        double ex1, ey1, ex2, ey2;
+        switch (snake.getCurrentDirection()) {
+            case UP -> {
+                ex1 = hx + size * 0.25; ey1 = hy + size * 0.25;
+                ex2 = hx + size * 0.75; ey2 = hy + size * 0.25;
+            }
+            case DOWN -> {
+                ex1 = hx + size * 0.25; ey1 = hy + size * 0.75;
+                ex2 = hx + size * 0.75; ey2 = hy + size * 0.75;
+            }
+            case RIGHT -> {
+                ex1 = hx + size * 0.75; ey1 = hy + size * 0.25;
+                ex2 = hx + size * 0.75; ey2 = hy + size * 0.75;
+            }
+            default -> {
+                ex1 = hx + size * 0.25; ey1 = hy + size * 0.25;
+                ex2 = hx + size * 0.25; ey2 = hy + size * 0.75;
+            }
+        }
+        gc.setFill(Color.web("#0f172a"));
+        gc.fillOval(ex1 - eyeR, ey1 - eyeR, eyeR * 2, eyeR * 2);
+        gc.fillOval(ex2 - eyeR, ey2 - eyeR, eyeR * 2, eyeR * 2);
     }
 
     private void drawBodySegment(Snake snake, List<Position> body, int index, double cellSize) {
