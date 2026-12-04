@@ -32,6 +32,7 @@ hs_err_pid*
 /target/
 dependency-reduced-pom.xml
 /bin/
+STUDY_NOTES.md
 
 # Eclipse
 .classpath
