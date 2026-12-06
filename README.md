@@ -89,7 +89,6 @@ Repository URL: `(https://github.com/omark-22/comp2042-20773851-CW)`
 ## 4. Implemented but Not Working Properly
 - **Shaded JAR Direct Launch (`java -jar target/snake-javafx.jar`):** `pom.xml` sets `<mainClass>com.comp2042.Main</mainClass>` for both `javafx-maven-plugin` and `maven-shade-plugin`. Because `Main` extends `javafx.application.Application`, running `java -jar target/snake-javafx.jar` directly on JDK 25 without module-path flags can fail with `"JavaFX runtime components are missing"` unless launched via `./mvnw.cmd javafx:run` or `java -cp target/snake-javafx.jar com.comp2042.Launcher`.
 - **Fullscreen Font Styling Reset:** In `GameController.handle(KeyEvent)`, pressing `+` or `-` calls `gameView.scaleToFullscreen(...)` (which sets `Font("Arial", 25 * fullScale)` on `gameOverLabel`/`gameWonLabel`) and immediately overwrites inline CSS `-fx-font-size` (`50` or `15`), while `pauseLabel`, `levelCompleteLabel`, and `powerUpLabel` retain fixed pixel font sizes rather than scaling proportionally.
-- **Unchecked `Design.pdf` CLI Export:** `docs/Design.mmd` is complete and matches the codebase, but automated `npx @mermaid-js/mermaid-cli` PDF generation stalled in this environment (likely due to headless Chromium download/launch), so `Design.pdf` requires manual export from `docs/Design.mmd`.
 
 ---
 
@@ -152,6 +151,5 @@ Repository URL: `(https://github.com/omark-22/comp2042-20773851-CW)`
 ---
 
 ## 8. Unexpected Problems
-- **Broken Maven Wrapper Distribution URL:** The starter `.mvn/wrapper/maven-wrapper.properties` pointed to an invalid URL (`.../apache-maven/3/apache-maven-3-bin.zip`), causing `./mvnw.cmd` to fail with `FileNotFoundException`. **Resolution:** Updated `distributionUrl` to Apache Maven `3.9.9` (`apache-maven-3.9.9-bin.zip`), enabling `./mvnw.cmd clean test`, `clean package`, `javafx:run`, and `javadoc:javadoc` to run cleanly.
-- **JDK 25 Strict Javadoc (`doclint`) Warnings:** Running `maven-javadoc-plugin` with `<doclint>all</doclint>` and `<failOnWarnings>true</failOnWarnings>` flagged 56 warnings (`no main description` on `@return`-only comments, missing comments on `GameView` public fields, and implicit default constructors). **Resolution:** Added main descriptions, field Javadocs, and documented no-arg constructors where needed; `maven-javadoc-plugin:3.6.3` now builds `./Javadoc/index.html` with zero errors and zero warnings.
-- **Mermaid CLI PDF Export Hang:** Attempting `npx @mermaid-js/mermaid-cli` to convert `docs/Design.mmd` into `Design.pdf` hung indefinitely in the terminal environment. **Resolution:** Preserved the verified `docs/Design.mmd` source and documented manual export (via [mermaid.live](https://mermaid.live) or VS Code Mermaid preview) to generate `Design.pdf`.
+- **Trying to get it to run in eclipse:** The project refused to run in eclipse regardless of what i tried. **Resolution:** Switched from using JDK26 to JDK25.0.2 adndit started working.
+
